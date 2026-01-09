@@ -3,8 +3,15 @@
 import Cart from './Cart';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useState, useEffect } from 'react';
 
 export default function AppHeader() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
@@ -13,7 +20,7 @@ export default function AppHeader() {
           <span className="font-bold text-lg font-headline">Sendhur Juice and Snacks</span>
         </Link>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <Cart />
+          {isClient && <Cart />}
         </div>
       </div>
     </header>

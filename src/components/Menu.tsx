@@ -11,16 +11,16 @@ export default function Menu() {
   }));
 
   return (
-    <section className="container py-8 md:py-12">
-      <div className="mb-8 text-center">
+    <section className="container pt-8 md:pt-12">
+      <div className="mb-8 text-center rounded-lg bg-gradient-to-b from-primary to-accent p-8 text-primary-foreground">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline">
           Pizza, Burger & Juice Home Delivery in Chinnasalem
         </h1>
       </div>
 
-      <div className="sticky top-20 z-30 bg-background/95 px-4 py-4 mb-8 flex justify-center gap-4 border-b -mx-4 sm:mx-0">
-        <Button variant="outline" className="rounded-full">Offers</Button>
-        <Button className="rounded-full">Menu</Button>
+      <div className="sticky top-20 z-30 bg-background/95 px-4 py-4 mb-8 -mx-4 sm:mx-0 flex justify-center gap-4 border-b">
+        <Button variant="outline" className="rounded-full h-9">Offers</Button>
+        <Button className="rounded-full h-9">Menu</Button>
       </div>
 
       <div className="space-y-12">

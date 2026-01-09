@@ -13,7 +13,7 @@ export default function Menu() {
     <section className="container py-8 md:py-12">
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline">
-          Our Fresh Menu
+          Pizza, Burger & Juice Home Delivery in Chinnasalem
         </h1>
         <p className="mt-3 text-muted-foreground sm:text-lg">
           Made with love from the freshest ingredients.

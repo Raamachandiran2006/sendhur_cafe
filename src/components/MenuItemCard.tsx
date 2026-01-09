@@ -55,8 +55,8 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
       <CardContent className="flex-grow p-6 pt-0" />
       <CardFooter className="p-6 pt-0">
         {cartItem ? (
-          <div className="w-full">
-             <div className="flex justify-center mb-2">
+          <div className="w-full space-y-2">
+             <div className="flex justify-center">
                 <QuantitySelector
                 quantity={cartItem.quantity}
                 setQuantity={(q) => updateItemQuantity(item.id, q)}

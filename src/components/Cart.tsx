@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Sheet,
@@ -24,6 +24,15 @@ export default function Cart() {
   const { cartItems, removeFromCart, updateItemQuantity, totalItems, totalPrice } = useCart();
   const [isCheckoutOpen, setCheckoutOpen] = useState(false);
   const [isCartOpen, setCartOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>

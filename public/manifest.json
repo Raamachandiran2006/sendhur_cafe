@@ -1,7 +1,7 @@
 {
-  "name": "JuiceBox Delivery",
-  "short_name": "JuiceBox",
-  "description": "Fresh juice delivered to your door.",
+  "name": "Sendhur Juice and Snacks",
+  "short_name": "Sendhur",
+  "description": "Pizza, Burger, Juice delivered to your door.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFE7D9",

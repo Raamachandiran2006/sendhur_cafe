@@ -6,7 +6,7 @@ import PwaRegistry from '@/components/PwaRegistry';
 
 export const metadata: Metadata = {
   title: 'Pizza, Burger & Juice Delivery in Chinnasalem | Sendhur Juice and Snacks',
-  description: 'Fresh juice delivered to your door.',
+  description: 'Pizza delivered to your door.',
 };
 
 export default function RootLayout({

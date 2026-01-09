@@ -3,6 +3,7 @@ import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
+import { MapPin } from 'lucide-react';
 
 export default function Menu() {
   const categories = ['Juices', 'Milkshakes', 'Combos'];
@@ -31,8 +32,8 @@ export default function Menu() {
             <span className="absolute top-10 left-10 text-2xl opacity-20">🍕</span>
             <span className="absolute bottom-10 right-10 text-4xl opacity-20">🍕</span>
         </div>
-        <h2 className="relative z-10 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline p-4">
-          Pizza, Burger & Fresh Juice Home Delivery in Chinnasalem
+        <h2 className="relative z-10 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline p-2 text-left flex items-center">
+          Pizza, Burger & Fresh Juice Home Delivery in Chinnasalem <MapPin className="inline-block ml-2 h-8 w-8" />
         </h2>
       </div>
 

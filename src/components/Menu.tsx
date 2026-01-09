@@ -15,12 +15,12 @@ export default function Menu() {
   return (
     <section className="container pt-0">
       <div className="flex items-center text-left py-2">
-        <Image src="/logo.png" alt="Sendhur Juice and Snacks Logo" width={60} height={60} className="mr-4" />
+        <Image src="/logo.png" alt="Sendhur Juice and Snacks Logo" width={70} height={70} className="mr-4" />
         <h1 className="text-lg font-bold tracking-tight sm:text-xl md:text-2xl font-headline">
             Sendhur Juice and Snacks
         </h1>
       </div>
-      <Separator className="my-2" />
+      <Separator className="my-1" />
 
       <div className="relative mt-4 mb-8 text-left rounded-lg bg-gradient-to-b from-primary to-accent p-2 text-primary-foreground overflow-hidden">
         <div className="absolute inset-0 z-0">
@@ -37,9 +37,11 @@ export default function Menu() {
         </h2>
       </div>
 
-      <div className="sticky top-0 z-30 bg-background/95 px-4 py-4 mb-8 -mx-4 sm:mx-0 flex justify-center gap-4 border-b">
-        <Button variant="outline" className="rounded-full h-9">Offers</Button>
-        <Button className="rounded-full h-9">Menu</Button>
+      <div className="sticky top-0 z-30 bg-background/95 py-4 mb-8 flex justify-center">
+        <div className="inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground">
+            <Button variant="ghost" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">Offers</Button>
+            <Button className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">Menu</Button>
+        </div>
       </div>
 
       <div className="space-y-12">

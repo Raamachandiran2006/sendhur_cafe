@@ -22,15 +22,15 @@ export default function Menu() {
       </div>
       <Separator className="my-2" />
 
-      <div className="relative mt-8 mb-8 text-left rounded-lg bg-gradient-to-b from-primary to-accent p-2 text-primary-foreground overflow-hidden">
+      <div className="relative mt-4 mb-8 text-left rounded-lg bg-gradient-to-b from-primary to-accent p-2 text-primary-foreground overflow-hidden">
         <div className="absolute inset-0 z-0">
-            <span className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 text-4xl opacity-20">🍕</span>
-            <span className="absolute top-3/4 left-1/4 -translate-x-1/2 -translate-y-1/2 text-2xl opacity-20">🍕</span>
-            <span className="absolute top-1/2 left-3/4 -translate-x-1/2 -translate-y-1/2 text-5xl opacity-20">🍕</span>
-            <span className="absolute top-1/4 right-1/4 translate-x-1/2 -translate-y-1/2 text-3xl opacity-20">🍕</span>
-            <span className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 text-2xl opacity-20">🍕</span>
-            <span className="absolute top-10 left-10 text-2xl opacity-20">🍕</span>
-            <span className="absolute bottom-10 right-10 text-4xl opacity-20">🍕</span>
+            <span className="absolute top-[10%] left-[5%] text-2xl opacity-20">🍕</span>
+            <span className="absolute top-[20%] left-[80%] text-4xl opacity-20">🍕</span>
+            <span className="absolute top-[40%] left-[40%] text-3xl opacity-20">🍕</span>
+            <span className="absolute top-[65%] left-[10%] text-4xl opacity-20">🍕</span>
+            <span className="absolute top-[75%] left-[90%] text-2xl opacity-20">🍕</span>
+            <span className="absolute top-[90%] left-[50%] text-3xl opacity-20">🍕</span>
+            <span className="absolute top-[5%] left-[95%] text-2xl opacity-20">🍕</span>
         </div>
         <h2 className="relative z-10 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline p-2 text-left">
           Pizza, Burger & Fresh Juice Home Delivery in Chinnasalem <MapPin className="inline-block ml-2 h-8 w-8" />

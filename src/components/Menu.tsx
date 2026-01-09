@@ -19,7 +19,7 @@ export default function Menu() {
             Sendhur Juice and Snacks
         </h1>
       </div>
-      <Separator className="my-2" />
+      <Separator className="my-1" />
 
       <div className="mb-8 text-center rounded-lg bg-gradient-to-b from-primary to-accent p-8 text-primary-foreground">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline">

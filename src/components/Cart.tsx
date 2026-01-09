@@ -71,7 +71,7 @@ export default function Cart() {
                         <div className="flex-grow">
                           <h3 className="font-semibold">{item.name}</h3>
                           <p className="text-sm text-muted-foreground">
-                            ${item.price.toFixed(2)}
+                            ₹{item.price.toFixed(2)}
                           </p>
                           <div className="mt-2">
                              <QuantitySelector
@@ -97,7 +97,7 @@ export default function Cart() {
               <SheetFooter className="sm:flex-col sm:space-x-0">
                  <div className="flex justify-between font-bold text-lg mb-4">
                     <span>Total:</span>
-                    <span>${totalPrice.toFixed(2)}</span>
+                    <span>₹{totalPrice.toFixed(2)}</span>
                 </div>
                 <Button
                   className="w-full"

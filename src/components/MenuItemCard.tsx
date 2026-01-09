@@ -50,7 +50,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
         <div className="p-6 pb-2">
           <CardTitle className="font-headline">{item.name}</CardTitle>
           <CardDescription className="text-primary font-bold text-lg">
-            ${item.price.toFixed(2)}
+            ₹{item.price.toFixed(2)}
           </CardDescription>
         </div>
       </CardHeader>

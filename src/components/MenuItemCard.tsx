@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -11,7 +10,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from './ui/button';
-import { Label } from './ui/label';
 import { useCart } from '@/context/CartProvider';
 import type { MenuItemType } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -23,14 +21,13 @@ interface MenuItemCardProps {
 }
 
 export default function MenuItemCard({ item }: MenuItemCardProps) {
-  const { addToCart } = useCart();
-  const [quantity, setQuantity] = useState(1);
+  const { addToCart, updateItemQuantity, cartItems } = useCart();
 
   const placeholder = PlaceHolderImages.find((p) => p.id === item.imageId);
+  const cartItem = cartItems.find((cartItem) => cartItem.id === item.id);
 
   const handleAddToCart = () => {
-    addToCart(item, quantity);
-    setQuantity(1);
+    addToCart(item, 1);
   };
 
   return (
@@ -54,16 +51,24 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex-grow p-6 pt-0 space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor={`quantity-${item.id}`}>Quantity</Label>
-          <QuantitySelector quantity={quantity} setQuantity={setQuantity} />
-        </div>
-      </CardContent>
+      <CardContent className="flex-grow p-6 pt-0" />
       <CardFooter className="p-6 pt-0">
-        <Button onClick={handleAddToCart} className="w-full" aria-label={`Add ${item.name} to cart`}>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add to Cart
-        </Button>
+        {cartItem ? (
+          <div className="w-full">
+            <QuantitySelector
+              quantity={cartItem.quantity}
+              setQuantity={(q) => updateItemQuantity(item.id, q)}
+            />
+          </div>
+        ) : (
+          <Button
+            onClick={handleAddToCart}
+            className="w-full"
+            aria-label={`Add ${item.name} to cart`}
+          >
+            <PlusCircle className="mr-2 h-4 w-4" /> Add to Cart
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );

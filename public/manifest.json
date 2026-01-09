@@ -1,0 +1,21 @@
+{
+  "name": "JuiceBox Delivery",
+  "short_name": "JuiceBox",
+  "description": "Fresh juice delivered to your door.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFE7D9",
+  "theme_color": "#FF7043",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

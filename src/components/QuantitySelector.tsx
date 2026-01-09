@@ -1,0 +1,63 @@
+'use client';
+
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Minus, Plus } from 'lucide-react';
+
+interface QuantitySelectorProps {
+  quantity: number;
+  setQuantity: (quantity: number) => void;
+}
+
+export default function QuantitySelector({
+  quantity,
+  setQuantity,
+}: QuantitySelectorProps) {
+  const handleDecrement = () => {
+    setQuantity(Math.max(1, quantity - 1));
+  };
+
+  const handleIncrement = () => {
+    setQuantity(quantity + 1);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(e.target.value, 10);
+    if (!isNaN(value) && value > 0) {
+      setQuantity(value);
+    } else if (e.target.value === '') {
+      setQuantity(1);
+    }
+  };
+
+  return (
+    <div className="flex items-center">
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-9 w-9"
+        onClick={handleDecrement}
+        aria-label="Decrease quantity"
+      >
+        <Minus className="h-4 w-4" />
+      </Button>
+      <Input
+        type="number"
+        className="w-16 text-center mx-2 h-9"
+        value={quantity}
+        onChange={handleChange}
+        min="1"
+        aria-live="polite"
+      />
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-9 w-9"
+        onClick={handleIncrement}
+        aria-label="Increase quantity"
+      >
+        <Plus className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}

@@ -1,3 +1,22 @@
+import AppHeader from '@/components/AppHeader';
+import Menu from '@/components/Menu';
+import { Separator } from '@/components/ui/separator';
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex min-h-screen w-full flex-col">
+      <AppHeader />
+      <main className="flex-1">
+        <Menu />
+      </main>
+      <footer className="bg-background">
+        <Separator />
+        <div className="container flex items-center justify-center py-4">
+          <p className="text-sm text-muted-foreground">
+            &copy; {new Date().getFullYear()} JuiceBox Delivery. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
 }

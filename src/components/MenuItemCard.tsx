@@ -14,8 +14,7 @@ import { useCart } from '@/context/CartProvider';
 import type { MenuItemType } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import QuantitySelector from './QuantitySelector';
-import { PlusCircle, ShoppingCart } from 'lucide-react';
-import Cart from './Cart';
+import { PlusCircle } from 'lucide-react';
 
 interface MenuItemCardProps {
   item: MenuItemType;
@@ -45,30 +44,30 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
             />
           )}
         </div>
-        <div className="p-6 pb-2">
-          <CardTitle className="font-headline">{item.name}</CardTitle>
-          <CardDescription className="text-primary font-bold text-lg">
+        <div className="p-4 pb-2 md:p-6 md:pb-2">
+          <CardTitle className="font-headline text-base md:text-xl">{item.name}</CardTitle>
+          <CardDescription className="text-primary font-bold text-md md:text-lg">
             ₹{item.price.toFixed(2)}
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex-grow p-6 pt-0" />
-      <CardFooter className="p-6 pt-0">
+      <CardContent className="flex-grow p-4 pt-0 md:p-6 md:pt-0" />
+      <CardFooter className="p-4 pt-0 md:p-6 md:pt-0">
         {cartItem ? (
-          <div className="w-full space-y-2">
+          <div className="w-full">
              <div className="flex justify-center">
                 <QuantitySelector
                 quantity={cartItem.quantity}
                 setQuantity={(q) => updateItemQuantity(item.id, q)}
                 />
             </div>
-            <Cart useButtonTrigger={true} buttonText="Go to Cart" />
           </div>
         ) : (
           <Button
             onClick={handleAddToCart}
             className="w-full"
             aria-label={`Add ${item.name} to cart`}
+            size="sm"
           >
             <PlusCircle className="mr-2 h-4 w-4" /> Add to Cart
           </Button>

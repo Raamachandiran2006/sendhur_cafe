@@ -15,9 +15,6 @@ export default function Menu() {
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline">
           Pizza, Burger & Juice Home Delivery in Chinnasalem
         </h1>
-        <p className="mt-3 text-muted-foreground sm:text-lg">
-          Made with love from the freshest ingredients.
-        </p>
       </div>
       <div className="space-y-12">
         {itemsByCategory.map(({ category, items }) => (

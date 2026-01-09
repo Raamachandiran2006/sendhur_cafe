@@ -2,6 +2,7 @@ import { menuData } from '@/lib/data';
 import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
+import Image from 'next/image';
 
 export default function Menu() {
   const categories = ['Juices', 'Milkshakes', 'Combos'];
@@ -13,11 +14,12 @@ export default function Menu() {
   return (
     <section className="container pt-2 md:pt-4">
       <div className="flex items-center text-left">
+        <Image src="/logo.png" alt="Sendhur Juice and Snacks Logo" width={50} height={50} className="mr-4" />
         <h1 className="text-lg font-bold tracking-tight sm:text-xl md:text-2xl font-headline">
             Sendhur Juice and Snacks
         </h1>
       </div>
-      <Separator className="my-4" />
+      <Separator className="my-2" />
 
       <div className="mb-8 text-center rounded-lg bg-gradient-to-b from-primary to-accent p-8 text-primary-foreground">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline">

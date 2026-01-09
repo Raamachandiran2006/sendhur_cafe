@@ -29,7 +29,7 @@ export default function Menu() {
       </div>
       <Separator />
 
-      <div className="relative mt-4 mb-8 text-left rounded-lg bg-gradient-to-b from-primary to-accent p-2 text-primary-foreground overflow-hidden">
+      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent p-2 text-primary-foreground overflow-hidden">
         <div className="absolute inset-0 z-0">
             <span className="absolute top-[10%] left-[5%] text-2xl opacity-20">🍕</span>
             <span className="absolute top-[20%] left-[80%] text-4xl opacity-20">🍕</span>
@@ -66,7 +66,7 @@ export default function Menu() {
             >
               <CarouselContent>
                 {items.map((item, index) => (
-                  <CarouselItem key={index} className="basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
+                  <CarouselItem key={index} className="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5">
                     <div className="p-1 h-full">
                       <MenuItemCard item={item} />
                     </div>

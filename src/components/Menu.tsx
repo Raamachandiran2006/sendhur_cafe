@@ -11,7 +11,7 @@ export default function Menu() {
   }));
 
   return (
-    <section className="container pt-4 md:pt-6">
+    <section className="container pt-2 md:pt-4">
       <div className="flex items-center text-left mb-8">
         <h1 className="text-lg font-bold tracking-tight sm:text-xl md:text-2xl font-headline">
             Sendhur Juice and Snacks

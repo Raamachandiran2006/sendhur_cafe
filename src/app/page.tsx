@@ -13,7 +13,7 @@ export default function Home() {
         <Separator />
         <div className="container flex items-center justify-center py-4">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} JuiceBox Delivery. All rights reserved.
+            &copy; {new Date().getFullYear()} Sendhur Juice and Snacks. All rights reserved.
           </p>
         </div>
       </footer>

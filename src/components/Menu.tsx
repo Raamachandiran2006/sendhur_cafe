@@ -1,5 +1,6 @@
 import { menuData } from '@/lib/data';
 import MenuItemCard from './MenuItemCard';
+import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 
 export default function Menu() {
@@ -16,6 +17,12 @@ export default function Menu() {
           Pizza, Burger & Juice Home Delivery in Chinnasalem
         </h1>
       </div>
+
+      <div className="mb-8 flex justify-center gap-4">
+        <Button variant="outline" size="lg">Offers</Button>
+        <Button size="lg">Menu</Button>
+      </div>
+
       <div className="space-y-12">
         {itemsByCategory.map(({ category, items }) => (
           <div key={category}>

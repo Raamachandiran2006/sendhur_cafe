@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen w-full flex-col">
       <AppHeader />
-      <main className="flex-1">
+      <main className="flex-1 pt-20">
         <Menu />
       </main>
       <footer className="bg-background">

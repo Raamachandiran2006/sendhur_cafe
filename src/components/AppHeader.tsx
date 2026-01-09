@@ -7,7 +7,7 @@ import logo from '../logo.png';
 export default function AppHeader() {
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background">
+    <header className="fixed top-0 z-40 w-full border-b bg-background">
       <div className="container flex h-20 items-center">
         <Link href="/" className="mr-4 flex items-center">
           <Image src={logo} alt="Sendhur Juice and Snacks Logo" width={50} height={50} className="mr-2" />

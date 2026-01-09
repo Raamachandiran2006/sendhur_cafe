@@ -14,7 +14,7 @@ export default function QuantitySelector({
   setQuantity,
 }: QuantitySelectorProps) {
   const handleDecrement = () => {
-    setQuantity(Math.max(1, quantity - 1));
+    setQuantity(quantity - 1);
   };
 
   const handleIncrement = () => {
@@ -26,7 +26,7 @@ export default function QuantitySelector({
     if (!isNaN(value) && value > 0) {
       setQuantity(value);
     } else if (e.target.value === '') {
-      setQuantity(1);
+      // Allows user to clear input before typing a new number
     }
   };
 
@@ -46,6 +46,11 @@ export default function QuantitySelector({
         className="w-16 text-center mx-2 h-9"
         value={quantity}
         onChange={handleChange}
+        onBlur={(e) => {
+            if (e.target.value === '' || parseInt(e.target.value, 10) < 1) {
+                setQuantity(1);
+            }
+        }}
         min="1"
         aria-live="polite"
       />

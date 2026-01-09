@@ -49,7 +49,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const updateItemQuantity = (itemId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(itemId);
+      setCartItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
+      const removedItem = cartItems.find(item => item.id === itemId);
+      if (removedItem) {
+        toast({
+          title: 'Removed from cart',
+          description: `${removedItem.name}`,
+        });
+      }
     } else {
       setCartItems((prevItems) =>
         prevItems.map((item) =>

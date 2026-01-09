@@ -23,7 +23,7 @@ export default function Menu() {
 
       <div className="mt-8 mb-8 text-center rounded-lg bg-gradient-to-b from-primary to-accent p-8 text-primary-foreground">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline">
-          Pizza, Burger & Juice Home Delivery in Chinnasalem
+          Pizza, Burger & Fresh Juice Home Delivery in Chinnasalem
         </h2>
       </div>
 

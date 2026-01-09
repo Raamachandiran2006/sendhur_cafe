@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from './ui/button';
-import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { useCart } from '@/context/CartProvider';
 import type { MenuItemType } from '@/lib/types';
@@ -26,14 +25,12 @@ interface MenuItemCardProps {
 export default function MenuItemCard({ item }: MenuItemCardProps) {
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
-  const [notes, setNotes] = useState('');
 
   const placeholder = PlaceHolderImages.find((p) => p.id === item.imageId);
 
   const handleAddToCart = () => {
-    addToCart(item, quantity, notes);
+    addToCart(item, quantity);
     setQuantity(1);
-    setNotes('');
   };
 
   return (
@@ -61,15 +58,6 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
         <div className="space-y-2">
           <Label htmlFor={`quantity-${item.id}`}>Quantity</Label>
           <QuantitySelector quantity={quantity} setQuantity={setQuantity} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={`notes-${item.id}`}>Optional Notes</Label>
-          <Input
-            id={`notes-${item.id}`}
-            placeholder="e.g. less sugar"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
         </div>
       </CardContent>
       <CardFooter className="p-6 pt-0">

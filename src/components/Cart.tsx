@@ -79,11 +79,6 @@ export default function Cart() {
                                 setQuantity={(q) => updateItemQuantity(item.id, q)}
                              />
                           </div>
-                           {item.notes && (
-                            <p className="text-xs text-muted-foreground mt-1 truncate">
-                              Notes: {item.notes}
-                            </p>
-                          )}
                         </div>
                         <Button
                           variant="ghost"

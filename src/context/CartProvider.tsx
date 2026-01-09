@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface CartContextType {
   cartItems: CartItemType[];
-  addToCart: (item: MenuItemType, quantity: number, notes?: string) => void;
+  addToCart: (item: MenuItemType, quantity: number) => void;
   removeFromCart: (itemId: string) => void;
   updateItemQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
@@ -24,19 +24,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const addToCart = (
     item: MenuItemType,
-    quantity: number,
-    notes?: string
+    quantity: number
   ) => {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.id === item.id);
       if (existingItem) {
         return prevItems.map((i) =>
           i.id === item.id
-            ? { ...i, quantity: i.quantity + quantity, notes }
+            ? { ...i, quantity: i.quantity + quantity }
             : i
         );
       }
-      return [...prevItems, { ...item, quantity, notes }];
+      return [...prevItems, { ...item, quantity }];
     });
     toast({
       title: 'Added to cart',

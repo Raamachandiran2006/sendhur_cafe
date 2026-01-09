@@ -32,7 +32,7 @@ export async function placeOrder(
   const order: OrderType = {
     createdAt: serverTimestamp(),
     status: 'PLACED',
-    items: cartItems.map(({ id, name, quantity, notes }) => ({ id, name, quantity, notes })),
+    items: cartItems.map(({ id, name, quantity }) => ({ id, name, quantity })),
     customer: validation.data,
     totalAmount: totalAmount,
   };

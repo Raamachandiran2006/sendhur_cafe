@@ -11,7 +11,6 @@ export interface CartItemType {
   name: string;
   price: number;
   quantity: number;
-  notes?: string;
   imageId: string;
 }
 
@@ -22,7 +21,6 @@ export interface OrderType {
     id: string;
     name: string;
     quantity: number;
-    notes?: string;
   }[];
   customer: {
     name: string;

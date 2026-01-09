@@ -18,9 +18,9 @@ export default function Menu() {
         </h1>
       </div>
 
-      <div className="sticky top-20 z-30 bg-background/95 backdrop-blur-sm -mx-4 sm:mx-0 px-4 py-4 mb-8 flex justify-center gap-4 border-b">
-        <Button variant="outline" size="lg" className="rounded-full">Offers</Button>
-        <Button size="lg" className="rounded-full">Menu</Button>
+      <div className="sticky top-20 z-30 bg-background/95 px-4 py-4 mb-8 flex justify-center gap-4 border-b -mx-4 sm:mx-0">
+        <Button variant="outline" className="rounded-full">Offers</Button>
+        <Button className="rounded-full">Menu</Button>
       </div>
 
       <div className="space-y-12">

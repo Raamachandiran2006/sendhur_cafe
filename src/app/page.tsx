@@ -1,6 +1,7 @@
 import AppHeader from '@/components/AppHeader';
 import Menu from '@/components/Menu';
 import { Separator } from '@/components/ui/separator';
+import FloatingCartButton from '@/components/FloatingCartButton';
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
           </p>
         </div>
       </footer>
+      <FloatingCartButton />
     </div>
   );
 }

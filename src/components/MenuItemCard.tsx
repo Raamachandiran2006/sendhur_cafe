@@ -14,7 +14,8 @@ import { useCart } from '@/context/CartProvider';
 import type { MenuItemType } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import QuantitySelector from './QuantitySelector';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, ShoppingCart } from 'lucide-react';
+import Cart from './Cart';
 
 interface MenuItemCardProps {
   item: MenuItemType;
@@ -54,11 +55,12 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
       <CardContent className="flex-grow p-6 pt-0" />
       <CardFooter className="p-6 pt-0">
         {cartItem ? (
-          <div className="w-full">
-            <QuantitySelector
+          <div className="w-full flex items-center space-x-2">
+             <QuantitySelector
               quantity={cartItem.quantity}
               setQuantity={(q) => updateItemQuantity(item.id, q)}
             />
+            <Cart useButtonTrigger={true} buttonText="Go to Cart" />
           </div>
         ) : (
           <Button

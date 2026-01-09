@@ -20,7 +20,13 @@ import QuantitySelector from './QuantitySelector';
 import CheckoutDialog from './CheckoutDialog';
 import { ShoppingCart, Trash2 } from 'lucide-react';
 
-export default function Cart() {
+interface CartProps {
+  useButtonTrigger?: boolean;
+  buttonText?: string;
+  triggerComponent?: React.ReactNode;
+}
+
+export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart", triggerComponent }: CartProps) {
   const { cartItems, removeFromCart, updateItemQuantity, totalItems, totalPrice } = useCart();
   const [isCheckoutOpen, setCheckoutOpen] = useState(false);
   const [isCartOpen, setCartOpen] = useState(false);
@@ -33,20 +39,30 @@ export default function Cart() {
   if (!isClient) {
     return null;
   }
+  
+  const trigger = useButtonTrigger ? (
+    <Button variant="outline" className="w-full">
+      <ShoppingCart className="mr-2 h-4 w-4" /> {buttonText}
+    </Button>
+  ) : triggerComponent ? (
+    triggerComponent
+  ) : (
+    <Button variant="outline" size="icon" className="relative">
+      <ShoppingCart className="h-5 w-5" />
+      {totalItems > 0 && (
+        <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+          {totalItems}
+        </span>
+      )}
+      <span className="sr-only">Open cart</span>
+    </Button>
+  );
 
   return (
     <>
       <Sheet open={isCartOpen} onOpenChange={setCartOpen}>
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="relative">
-            <ShoppingCart className="h-5 w-5" />
-            {totalItems > 0 && (
-              <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                {totalItems}
-              </span>
-            )}
-            <span className="sr-only">Open cart</span>
-          </Button>
+          {trigger}
         </SheetTrigger>
         <SheetContent className="flex flex-col">
           <SheetHeader>

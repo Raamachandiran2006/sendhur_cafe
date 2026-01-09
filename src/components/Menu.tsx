@@ -11,13 +11,13 @@ export default function Menu() {
   }));
 
   return (
-    <section className="container pt-8 md:pt-12">
-      <div className="text-left mb-8">
-        <h1 className="text-xl font-bold tracking-tight sm:text-2xl md:text-3xl font-headline">
+    <section className="container pt-4 md:pt-6">
+      <div className="flex items-center text-left mb-8">
+        <h1 className="text-lg font-bold tracking-tight sm:text-xl md:text-2xl font-headline">
             Sendhur Juice and Snacks
         </h1>
-        <Separator className="my-4" />
       </div>
+      <Separator className="my-4" />
 
       <div className="mb-8 text-center rounded-lg bg-gradient-to-b from-primary to-accent p-8 text-primary-foreground">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline">

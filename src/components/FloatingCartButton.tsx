@@ -4,7 +4,7 @@ import { useCart } from '@/context/CartProvider';
 import Cart from './Cart';
 import { ShoppingBag } from 'lucide-react';
 
-export default function FloatingCartButton() {
+export default function BottomCartBar() {
   const { totalItems, totalPrice } = useCart();
 
   if (totalItems === 0) {
@@ -12,8 +12,8 @@ export default function FloatingCartButton() {
   }
 
   const trigger = (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md z-50">
-        <button className="w-full flex items-center justify-between bg-primary text-primary-foreground p-4 rounded-lg shadow-lg">
+    <div className="w-full">
+        <button className="w-full flex items-center justify-between bg-primary text-primary-foreground p-4 rounded-none shadow-lg">
             <div className="flex items-center">
                 <ShoppingBag className="h-6 w-6 mr-3" />
                 <span className="font-bold">{totalItems} {totalItems > 1 ? 'Items' : 'Item'}</span>

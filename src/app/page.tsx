@@ -1,7 +1,7 @@
 import AppHeader from '@/components/AppHeader';
 import Menu from '@/components/Menu';
 import { Separator } from '@/components/ui/separator';
-import FloatingCartButton from '@/components/FloatingCartButton';
+import BottomCartBar from '@/components/BottomCartBar';
 
 export default function Home() {
   return (
@@ -10,7 +10,8 @@ export default function Home() {
       <main className="flex-1 pt-20">
         <Menu />
       </main>
-      <footer className="bg-background">
+      <footer className="bg-background sticky bottom-0 border-t">
+        <BottomCartBar />
         <Separator />
         <div className="container flex items-center justify-center py-4">
           <p className="text-sm text-muted-foreground">
@@ -18,7 +19,6 @@ export default function Home() {
           </p>
         </div>
       </footer>
-      <FloatingCartButton />
     </div>
   );
 }

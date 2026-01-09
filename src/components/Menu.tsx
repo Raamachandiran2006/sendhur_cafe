@@ -12,8 +12,8 @@ export default function Menu() {
   }));
 
   return (
-    <section className="container pt-2 md:pt-4">
-      <div className="flex items-center text-left">
+    <section className="container pt-0">
+      <div className="flex items-center text-left py-2">
         <Image src="/logo.png" alt="Sendhur Juice and Snacks Logo" width={50} height={50} className="mr-4" />
         <h1 className="text-lg font-bold tracking-tight sm:text-xl md:text-2xl font-headline">
             Sendhur Juice and Snacks

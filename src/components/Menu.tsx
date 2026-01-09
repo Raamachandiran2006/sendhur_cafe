@@ -12,8 +12,8 @@ export default function Menu() {
 
   return (
     <section className="container pt-8 md:pt-12">
-      <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl font-headline">
+      <div className="text-left mb-8">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline">
             Sendhur Juice and Snacks
         </h1>
         <Separator className="my-4" />

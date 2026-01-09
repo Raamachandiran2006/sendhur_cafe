@@ -32,7 +32,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
   };
 
   return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
+    <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
       <CardHeader className="p-0">
         <div className="relative aspect-[3/2] w-full">
           {placeholder && (

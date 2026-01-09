@@ -4,6 +4,13 @@ import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
 import { MapPin } from 'lucide-react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 
 export default function Menu() {
   const categories = ['Juices', 'Milkshakes', 'Combos'];
@@ -50,11 +57,25 @@ export default function Menu() {
             <h3 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6 font-headline">
               {category}
             </h3>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {items.map((item) => (
-                <MenuItemCard key={item.id} item={item} />
-              ))}
-            </div>
+            <Carousel
+              opts={{
+                align: 'start',
+                loop: false,
+              }}
+              className="w-full"
+            >
+              <CarouselContent>
+                {items.map((item, index) => (
+                  <CarouselItem key={index} className="basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
+                    <div className="p-1 h-full">
+                      <MenuItemCard item={item} />
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="hidden md:flex" />
+              <CarouselNext className="hidden md:flex" />
+            </Carousel>
           </div>
         ))}
       </div>

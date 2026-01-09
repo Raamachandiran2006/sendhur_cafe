@@ -20,9 +20,9 @@ export default function Menu() {
             Sendhur Juice and Snacks
         </h1>
       </div>
-      <Separator className="my-1" />
+      <Separator />
 
-      <div className="relative mt-4 mb-8 text-left rounded-lg bg-gradient-to-b from-primary to-accent p-2 text-primary-foreground overflow-hidden">
+      <div className="relative mt-2 mb-8 text-left rounded-lg bg-gradient-to-b from-primary to-accent p-2 text-primary-foreground overflow-hidden">
         <div className="absolute inset-0 z-0">
             <span className="absolute top-[10%] left-[5%] text-2xl opacity-20">🍕</span>
             <span className="absolute top-[20%] left-[80%] text-4xl opacity-20">🍕</span>
@@ -33,14 +33,14 @@ export default function Menu() {
             <span className="absolute top-[5%] left-[95%] text-2xl opacity-20">🍕</span>
         </div>
         <h2 className="relative z-10 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline p-2 text-left">
-          Pizza, Burger & Fresh Juice Home Delivery in Chinnasalem <MapPin className="inline-block ml-2 h-8 w-8" />
+          Pizza, Burger & Fresh Juice Home Delivery in Chinnasalem<MapPin className="inline-block ml-2 h-8 w-8" />
         </h2>
       </div>
 
-      <div className="sticky top-0 z-30 bg-background/95 py-4 mb-8 flex justify-center">
-        <div className="inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground">
-            <Button variant="ghost" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">Offers</Button>
-            <Button className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">Menu</Button>
+      <div className="sticky top-0 z-30 bg-background/95 py-4 mb-8">
+        <div className="flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground w-full">
+            <Button variant="ghost" className="flex-1 items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">Offers</Button>
+            <Button className="flex-1 items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">Menu</Button>
         </div>
       </div>
 

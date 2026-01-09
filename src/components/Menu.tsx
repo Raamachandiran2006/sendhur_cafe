@@ -18,7 +18,7 @@ export default function Menu() {
         </h1>
       </div>
 
-      <div className="mb-8 flex justify-center gap-4">
+      <div className="sticky top-20 z-30 bg-background/95 backdrop-blur-sm -mx-4 sm:mx-0 px-4 py-4 mb-8 flex justify-center gap-4 border-b">
         <Button variant="outline" size="lg">Offers</Button>
         <Button size="lg">Menu</Button>
       </div>

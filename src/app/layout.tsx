@@ -5,7 +5,7 @@ import { CartProvider } from '@/context/CartProvider';
 import PwaRegistry from '@/components/PwaRegistry';
 
 export const metadata: Metadata = {
-  title: 'Sendhur Juice and Snacks',
+  title: 'Pizza, Burger & Juice Delivery in Chinnasalem | Sendhur Juice and Snacks',
   description: 'Fresh juice delivered to your door.',
 };
 

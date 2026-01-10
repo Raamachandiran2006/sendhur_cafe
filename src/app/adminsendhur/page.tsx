@@ -2,24 +2,42 @@
 
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import {
+  collection,
+  onSnapshot,
+  query,
+  orderBy,
+  doc,
+  updateDoc,
+} from 'firebase/firestore';
 import type { OrderType } from '@/lib/types';
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
 
 type OrderWithId = OrderType & { id: string };
 
 export default function AdminSendhurPage() {
   const [orders, setOrders] = useState<OrderWithId[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
@@ -42,29 +60,67 @@ export default function AdminSendhurPage() {
     return () => unsubscribe();
   }, []);
 
+  const handleStatusChange = async (
+    orderId: string,
+    newStatus: 'PLACED' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED'
+  ) => {
+    const orderRef = doc(db, 'orders', orderId);
+    try {
+      await updateDoc(orderRef, { status: newStatus });
+      toast({
+        title: 'Order Status Updated',
+        description: `Order #${orderId.substring(
+          0,
+          6
+        )} is now ${newStatus}.`,
+      });
+    } catch (error) {
+      console.error('Error updating status: ', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not update order status.',
+      });
+    }
+  };
+
   return (
     <div className="container mx-auto py-8">
-      <h1 className="text-3xl font-bold mb-6">Admin Panel - Live Orders</h1>
+      <h1 className="text-3xl font-bold mb-6">Live Orders</h1>
 
       {loading ? (
         <p>Loading orders...</p>
       ) : orders.length === 0 ? (
-        <p>No orders found.</p>
+        <Card>
+          <CardContent className="pt-6">
+            <p>No new orders at the moment.</p>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {orders.map((order) => (
-            <Card key={order.id}>
+            <Card key={order.id} className="flex flex-col">
               <CardHeader>
                 <CardTitle className="flex justify-between items-start">
                   <span>Order #{order.id.substring(0, 6)}...</span>
-                  <Badge>{order.status}</Badge>
+                  <Badge
+                    variant={
+                      order.status === 'CANCELLED'
+                        ? 'destructive'
+                        : order.status === 'DELIVERED'
+                        ? 'secondary'
+                        : 'default'
+                    }
+                  >
+                    {order.status}
+                  </Badge>
                 </CardTitle>
                 <CardDescription>
                   {order.createdAt?.toDate &&
                     format(order.createdAt.toDate(), 'PPpp')}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-grow">
                 <div>
                   <h4 className="font-semibold">Customer Details</h4>
                   <p>
@@ -100,6 +156,30 @@ export default function AdminSendhurPage() {
                   <p>Total: ₹{order.totalAmount.toFixed(2)}</p>
                 </div>
               </CardContent>
+              <CardFooter className="flex-col items-stretch gap-4">
+                <div>
+                  <label className="text-sm font-medium">
+                    Update Status
+                  </label>
+                  <Select
+                    defaultValue={order.status}
+                    onValueChange={(
+                      value: 'PLACED' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED'
+                    ) => handleStatusChange(order.id, value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Update Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="PLACED">Placed</SelectItem>
+                      <SelectItem value="CONFIRMED">Confirmed</SelectItem>
+                      <SelectItem value="DELIVERED">Delivered</SelectItem>
+                      <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button variant="outline">Print</Button>
+              </CardFooter>
             </Card>
           ))}
         </div>

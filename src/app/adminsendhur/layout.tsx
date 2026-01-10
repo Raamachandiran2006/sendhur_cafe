@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import AdminSidebar from '@/components/AdminSidebar';
 
 export const metadata: Metadata = {
   title: 'Admin Panel | Sendhur Juice and Snacks',
@@ -10,5 +11,5 @@ export default function AdminLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <section>{children}</section>;
+  return <AdminSidebar>{children}</AdminSidebar>;
 }

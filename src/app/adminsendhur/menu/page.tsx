@@ -251,7 +251,7 @@ export default function AdminMenuPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select an image" />
-                        </Trigger>
+                        </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {PlaceHolderImages.map((img) => (

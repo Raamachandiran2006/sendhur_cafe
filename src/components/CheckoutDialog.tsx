@@ -42,6 +42,8 @@ const formSchema = z.object({
 
 type CheckoutFormValues = z.infer<typeof formSchema>;
 
+const LOCAL_STORAGE_KEY = 'customerDetails';
+
 interface CheckoutDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -70,29 +72,44 @@ export default function CheckoutDialog({
   });
 
   useEffect(() => {
-    async function fetchCharges() {
-      if (open && db) {
-        setIsFetchingCharges(true);
+    async function fetchChargesAndDetails() {
+      if (open) {
+        // Fetch charges
+        if (db) {
+          setIsFetchingCharges(true);
+          try {
+              const chargesRef = doc(db, 'settings', 'charges');
+              const docSnap = await getDoc(chargesRef);
+              if (docSnap.exists()) {
+                  setCharges(docSnap.data() as ChargesType);
+              }
+          } catch (error) {
+              console.error("Failed to fetch charges:", error);
+              toast({
+                  variant: "destructive",
+                  title: "Error",
+                  description: "Could not fetch delivery and parcel charges."
+              });
+          } finally {
+              setIsFetchingCharges(false);
+          }
+        }
+        
+        // Load customer details from local storage
         try {
-            const chargesRef = doc(db, 'settings', 'charges');
-            const docSnap = await getDoc(chargesRef);
-            if (docSnap.exists()) {
-                setCharges(docSnap.data() as ChargesType);
-            }
+          const savedDetails = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (savedDetails) {
+            const parsedDetails = JSON.parse(savedDetails);
+            form.reset(parsedDetails);
+          }
         } catch (error) {
-            console.error("Failed to fetch charges:", error);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Could not fetch delivery and parcel charges."
-            });
-        } finally {
-            setIsFetchingCharges(false);
+          console.error('Failed to load customer details from local storage:', error);
         }
       }
     }
-    fetchCharges();
-  }, [open, db, toast]);
+    fetchChargesAndDetails();
+  }, [open, db, toast, form]);
+
 
   const totalAmount = totalPrice + (charges?.parcelCharge ?? 0) + (charges?.deliveryCharge ?? 0);
 
@@ -105,6 +122,14 @@ export default function CheckoutDialog({
           title: 'Order Placed!',
           description: 'Your fresh juice is on its way.',
         });
+
+        // Save details to local storage on successful order
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(values));
+        } catch (error) {
+            console.error("Failed to save customer details to local storage:", error);
+        }
+
         clearCart();
         onOpenChange(false);
         setShowConfirmation(true);
@@ -127,7 +152,8 @@ export default function CheckoutDialog({
   const handleDialogChange = (isOpen: boolean) => {
     onOpenChange(isOpen);
     if (!isOpen) {
-      form.reset();
+      // Don't reset form on close, so user can see their autofilled details
+      // form.reset(); 
       setShowConfirmation(false);
     }
   };

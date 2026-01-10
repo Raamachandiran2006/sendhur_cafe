@@ -53,12 +53,17 @@ export default function AdminSendhurPage() {
       },
       (error) => {
         console.error('Error fetching orders: ', error);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not fetch orders.',
+        });
         setLoading(false);
       }
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [toast]);
 
   const handleStatusChange = async (
     orderId: string,

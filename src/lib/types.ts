@@ -16,7 +16,7 @@ export interface CartItemType {
 
 export interface OrderType {
   createdAt: any;
-  status: 'PLACED';
+  status: 'PLACED' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED';
   items: {
     id: string;
     name: string;

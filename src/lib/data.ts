@@ -1,5 +1,6 @@
 import type { MenuItemType } from './types';
 
+// This data is now fetched from Firestore. This file can be removed if not used elsewhere.
 export const menuData: MenuItemType[] = [
   {
     id: 'oj',

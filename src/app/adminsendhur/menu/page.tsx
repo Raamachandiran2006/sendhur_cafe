@@ -1,3 +1,15 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { db } from '@/lib/firebase';
+import { collection, addDoc, onSnapshot } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import type { MenuItemType } from '@/lib/types';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+
 import {
   Card,
   CardContent,
@@ -5,22 +17,248 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
+const formSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters.'),
+  price: z.coerce.number().min(0, 'Price must be a positive number.'),
+  category: z.enum(['Juices', 'Milkshakes', 'Combos']),
+  imageId: z.string().min(1, 'Please select an image.'),
+});
+
+type MenuItemFormValues = z.infer<typeof formSchema>;
 
 export default function AdminMenuPage() {
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [menuItems, setMenuItems] = useState<MenuItemType[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const form = useForm<MenuItemFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: '',
+      price: 0,
+    },
+  });
+
+  useEffect(() => {
+    const q = collection(db, 'menuItems');
+    const unsubscribe = onSnapshot(
+      q,
+      (querySnapshot) => {
+        const items: MenuItemType[] = [];
+        querySnapshot.forEach((doc) => {
+          items.push({ id: doc.id, ...(doc.data() as Omit<MenuItemType, 'id'>) });
+        });
+        setMenuItems(items);
+        setLoading(false);
+      },
+      (error) => {
+        console.error('Error fetching menu items: ', error);
+        setLoading(false);
+        toast({
+          variant: 'destructive',
+          title: 'Error fetching menu',
+          description: 'Could not load menu items from the database.',
+        });
+      }
+    );
+
+    return () => unsubscribe();
+  }, [toast]);
+
+
+  const onSubmit = async (values: MenuItemFormValues) => {
+    setIsSubmitting(true);
+    try {
+      await addDoc(collection(db, 'menuItems'), values);
+      toast({
+        title: 'Item Added!',
+        description: `${values.name} has been added to the menu.`,
+      });
+      form.reset();
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'There was a problem with your request.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="container mx-auto py-8">
       <h1 className="text-3xl font-bold mb-6">Manage Menu</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>Menu Items</CardTitle>
-          <CardDescription>
-            Here you can add, edit, or remove menu items. This feature is coming soon!
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p>Menu management functionality will be implemented here.</p>
-        </CardContent>
-      </Card>
+      <div className="grid gap-8 md:grid-cols-3">
+        <div className="md:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle>Add New Item</CardTitle>
+              <CardDescription>
+                Fill out the form to add a new item to your menu.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-4"
+                >
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Item Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Watermelon Juice" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Price</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.01" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Juices">Juices</SelectItem>
+                            <SelectItem value="Milkshakes">
+                              Milkshakes
+                            </SelectItem>
+                            <SelectItem value="Combos">Combos</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="imageId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Image</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select an image" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {PlaceHolderImages.map((img) => (
+                              <SelectItem key={img.id} value={img.id}>
+                                {img.description}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                    {isSubmitting && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
+                    Add Item
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="md:col-span-2">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Current Menu</CardTitle>
+                    <CardDescription>A list of all items on your menu.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Category</TableHead>
+                                <TableHead className="text-right">Price</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={3} className="text-center">Loading...</TableCell>
+                                </TableRow>
+                            ) : menuItems.map((item) => (
+                                <TableRow key={item.id}>
+                                    <TableCell className="font-medium">{item.name}</TableCell>
+                                    <TableCell>{item.category}</TableCell>
+                                    <TableCell className="text-right">₹{item.price.toFixed(2)}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        </div>
+      </div>
     </div>
   );
 }

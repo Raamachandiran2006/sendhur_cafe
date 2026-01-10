@@ -1,4 +1,9 @@
-import { menuData } from '@/lib/data';
+'use client';
+
+import { useState, useEffect } from 'react';
+import { db } from '@/lib/firebase';
+import { collection, onSnapshot } from 'firebase/firestore';
+import type { MenuItemType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
@@ -11,8 +16,25 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { Skeleton } from './ui/skeleton';
 
 export default function Menu() {
+  const [menuData, setMenuData] = useState<MenuItemType[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "menuItems"), (snapshot) => {
+      const items: MenuItemType[] = [];
+      snapshot.forEach((doc) => {
+        items.push({ id: doc.id, ...(doc.data() as any) });
+      });
+      setMenuData(items);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   const categories = ['Juices', 'Milkshakes', 'Combos'];
   const itemsByCategory = categories.map((category) => ({
     category,
@@ -68,32 +90,51 @@ export default function Menu() {
       </div>
 
       <div className="space-y-12">
-        {itemsByCategory.map(({ category, items }) => (
-          <div key={category}>
-            <h3 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6 font-headline">
-              {category}
-            </h3>
-            <Carousel
-              opts={{
-                align: 'start',
-                loop: false,
-              }}
-              className="w-full"
-            >
-              <CarouselContent>
-                {items.map((item, index) => (
-                  <CarouselItem key={index} className="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5">
-                    <div className="p-1 h-full">
-                      <MenuItemCard item={item} />
-                    </div>
-                  </CarouselItem>
+        {loading ? (
+          Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="space-y-4">
+              <Skeleton className="h-8 w-1/4" />
+              <div className="flex gap-4">
+                {Array.from({ length: 4 }).map((_, j) => (
+                  <div key={j} className="space-y-2">
+                    <Skeleton className="h-32 w-40" />
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-16" />
+                  </div>
                 ))}
-              </CarouselContent>
-              <CarouselPrevious className="hidden md:flex" />
-              <CarouselNext className="hidden md:flex" />
-            </Carousel>
-          </div>
-        ))}
+              </div>
+            </div>
+          ))
+        ) : (
+          itemsByCategory.map(({ category, items }) => (
+            items.length > 0 && (
+            <div key={category}>
+              <h3 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6 font-headline">
+                {category}
+              </h3>
+              <Carousel
+                opts={{
+                  align: 'start',
+                  loop: false,
+                }}
+                className="w-full"
+              >
+                <CarouselContent>
+                  {items.map((item, index) => (
+                    <CarouselItem key={index} className="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5">
+                      <div className="p-1 h-full">
+                        <MenuItemCard item={item} />
+                      </div>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <CarouselPrevious className="hidden md:flex" />
+                <CarouselNext className="hidden md:flex" />
+              </Carousel>
+            </div>
+            )
+          ))
+        )}
       </div>
     </section>
   );

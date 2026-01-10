@@ -23,12 +23,12 @@ export default function Menu() {
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategoryType[]>([]);
-  const deferredPrompt = useRef<any>(null);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      deferredPrompt.current = e;
+      setInstallPrompt(e);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -39,17 +39,17 @@ export default function Menu() {
   }, []);
 
   const handleInstallClick = async () => {
-    if (!deferredPrompt.current) return;
+    if (!installPrompt) return;
     
-    deferredPrompt.current.prompt();
+    installPrompt.prompt();
     
-    const { outcome } = await deferredPrompt.current.userChoice;
+    const { outcome } = await installPrompt.userChoice;
     if (outcome === 'accepted') {
       console.log('User accepted the install prompt');
     } else {
       console.log('User dismissed the install prompt');
     }
-    deferredPrompt.current = null;
+    setInstallPrompt(null);
   };
 
 
@@ -117,12 +117,14 @@ export default function Menu() {
       </div>
       <Separator />
 
-      <div className="py-2">
-          <Button onClick={handleInstallClick} className="w-full" variant="outline">
-              <Download className="mr-2 h-4 w-4" />
-              Install Now
-          </Button>
-      </div>
+      {installPrompt && (
+        <div className="py-2">
+            <Button onClick={handleInstallClick} className="w-full" variant="outline">
+                <Download className="mr-2 h-4 w-4" />
+                Install Now
+            </Button>
+        </div>
+      )}
 
       <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden h-28 sm:h-32 md:h-36 flex items-center">
         <div className="absolute inset-0 z-0">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
   collection,
   onSnapshot,
@@ -36,6 +37,7 @@ export default function DeliveryBoyPage() {
   const { toast } = useToast();
   const db = useFirestore();
   const [showCashCalculator, setShowCashCalculator] = useState<string | null>(null);
+  const [showUpiQr, setShowUpiQr] = useState<string | null>(null);
   const [customerPaid, setCustomerPaid] = useState<number | string>('');
 
   useEffect(() => {
@@ -83,8 +85,9 @@ export default function DeliveryBoyPage() {
         title: 'Order Status Updated',
         description: `Order #${orderId} is now ${newStatus}.`,
       });
-      // Close calculator on successful status change
+      // Close calculator or QR on successful status change
       setShowCashCalculator(null);
+      setShowUpiQr(null);
       setCustomerPaid('');
     } catch (error) {
       console.error('Error updating status: ', error);
@@ -97,12 +100,22 @@ export default function DeliveryBoyPage() {
   };
   
   const handleCashClick = (orderId: string) => {
+    setShowUpiQr(null); // Close UPI QR if open
     if (showCashCalculator === orderId) {
         setShowCashCalculator(null);
         setCustomerPaid('');
     } else {
         setShowCashCalculator(orderId);
         setCustomerPaid('');
+    }
+  };
+  
+  const handleUpiClick = (orderId: string) => {
+    setShowCashCalculator(null); // Close cash calc if open
+    if (showUpiQr === orderId) {
+        setShowUpiQr(null);
+    } else {
+        setShowUpiQr(orderId);
     }
   };
 
@@ -112,6 +125,14 @@ export default function DeliveryBoyPage() {
       return (paid - total).toFixed(2);
     }
     return '0.00';
+  };
+
+  const generateUpiQrUrl = (order: OrderType) => {
+    const upiId = 'sendhurjuiceandsnacks@okaxis';
+    const payeeName = 'Sendhur Juice and Snacks';
+    const amount = order.totalAmount.toFixed(2);
+    const upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
   };
 
   return (
@@ -192,7 +213,13 @@ export default function DeliveryBoyPage() {
                     >
                         Cash
                     </Button>
-                    <Button className="flex-1" variant="outline">UPI</Button>
+                    <Button 
+                        className="flex-1" 
+                        variant={showUpiQr === order.id ? 'secondary' : 'outline'}
+                        onClick={() => handleUpiClick(order.id)}
+                    >
+                        UPI
+                    </Button>
                 </div>
                 {showCashCalculator === order.id && (
                     <div className="p-4 border rounded-md bg-background space-y-4">
@@ -215,6 +242,20 @@ export default function DeliveryBoyPage() {
                         </div>
                         <Button className="w-full" onClick={() => handleStatusChange(order.id, 'DELIVERED')}>Collected</Button>
                     </div>
+                )}
+                {showUpiQr === order.id && (
+                  <div className="p-4 border rounded-md bg-background space-y-4">
+                    <h4 className="font-semibold text-center">Scan to Pay with UPI</h4>
+                    <div className="flex justify-center">
+                        <Image 
+                            src={generateUpiQrUrl(order)}
+                            alt="UPI QR Code"
+                            width={200}
+                            height={200}
+                        />
+                    </div>
+                    <Button className="w-full" onClick={() => handleStatusChange(order.id, 'DELIVERED')}>Collected</Button>
+                  </div>
                 )}
               </CardFooter>
             </Card>

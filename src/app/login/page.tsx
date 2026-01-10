@@ -60,19 +60,24 @@ export default function LoginPage() {
         const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
         const user = userCredential.user;
 
-        // Create a document in admin_users collection
+        // Create a document in admin_users collection to grant permissions
         if (user && db) {
             const adminUserRef = doc(db, 'admin_users', user.uid);
             await setDoc(adminUserRef, {
                 id: user.uid,
                 username: user.email,
             });
+             toast({
+              title: 'Account Created',
+              description: 'Admin permissions granted. Logging you in...',
+            });
+        } else {
+           toast({
+              title: 'Account Created',
+              description: 'You have been successfully signed up.',
+            });
         }
-        
-        toast({
-          title: 'Account Created',
-          description: 'You have been successfully logged in.',
-        });
+
       } else {
         await signInWithEmailAndPassword(auth, values.email, values.password);
         toast({

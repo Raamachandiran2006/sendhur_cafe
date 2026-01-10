@@ -18,51 +18,51 @@ import {
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
 
-// This is a browser-specific event, so we define a type for it.
-interface BeforeInstallPromptEvent extends Event {
-  readonly platforms: string[];
-  readonly userChoice: Promise<{
-    outcome: 'accepted' | 'dismissed';
-    platform: string;
-  }>;
-  prompt(): Promise<void>;
-}
-
-
 export default function Menu() {
   const db = useFirestore();
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategoryType[]>([]);
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showInstallButton, setShowInstallButton] = useState(false);
+  const deferredPrompt = useRef<Event | null>(null);
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
-      // Prevent the mini-infobar from appearing on mobile
       e.preventDefault();
-      // Stash the event so it can be triggered later.
-      setInstallPrompt(e as BeforeInstallPromptEvent);
+      deferredPrompt.current = e;
+      setShowInstallButton(true);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
+    const handleAppInstalled = () => {
+      setShowInstallButton(false);
+      deferredPrompt.current = null;
+    };
+
+    window.addEventListener('appinstalled', handleAppInstalled);
+
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, []);
 
   const handleInstallClick = async () => {
-    if (!installPrompt) return;
-    // Show the install prompt
-    installPrompt.prompt();
-    // Wait for the user to respond to the prompt
-    const { outcome } = await installPrompt.userChoice;
-    // Optionally, send analytics event with outcome of user interaction
-    console.log(`User response to the install prompt: ${outcome}`);
-    // We've used the prompt, and can't use it again, so clear it
+    if (!deferredPrompt.current) return;
+    
+    const promptEvent = deferredPrompt.current as any;
+    promptEvent.prompt();
+    
+    const { outcome } = await promptEvent.userChoice;
     if (outcome === 'accepted') {
-        setInstallPrompt(null);
+      console.log('User accepted the install prompt');
+    } else {
+      console.log('User dismissed the install prompt');
     }
+    // The prompt can only be used once.
+    deferredPrompt.current = null;
+    setShowInstallButton(false);
   };
 
 
@@ -130,7 +130,7 @@ export default function Menu() {
       </div>
       <Separator />
 
-      {installPrompt && (
+      {showInstallButton && (
         <div className="py-2">
             <Button onClick={handleInstallClick} className="w-full" variant="outline">
                 <Download className="mr-2 h-4 w-4" />

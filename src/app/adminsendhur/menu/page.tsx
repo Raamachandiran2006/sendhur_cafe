@@ -406,12 +406,12 @@ export default function AdminMenuPage() {
                 name="image"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Image</FormLabel>
+                    <FormLabel>Select Image</FormLabel>
                     <FormControl>
                        <Input type="file" accept="image/*" {...imageRef} />
                     </FormControl>
                      <FormDescription>
-                      Upload an image for the menu item (400x400px).
+                      Recommended size: 400x400px.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
@@ -17,40 +17,14 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
+import { usePWA } from '@/context/PWAProvider';
 
 export default function Menu() {
   const db = useFirestore();
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategoryType[]>([]);
-  const [installPrompt, setInstallPrompt] = useState<any>(null);
-
-  useEffect(() => {
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    };
-  }, []);
-
-  const handleInstallClick = async () => {
-    if (!installPrompt) return;
-    
-    installPrompt.prompt();
-    
-    const { outcome } = await installPrompt.userChoice;
-    if (outcome === 'accepted') {
-      console.log('User accepted the install prompt');
-    } else {
-      console.log('User dismissed the install prompt');
-    }
-    setInstallPrompt(null);
-  };
+  const { installPrompt, handleInstallClick } = usePWA();
 
 
   useEffect(() => {

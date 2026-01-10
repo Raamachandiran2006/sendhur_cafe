@@ -5,6 +5,7 @@ import { CartProvider } from '@/context/CartProvider';
 import PwaRegistry from '@/components/PwaRegistry';
 import { FirebaseClientProvider } from '@/firebase';
 import OrderConfirmation from '@/components/OrderConfirmation';
+import { PWAProvider } from '@/context/PWAProvider';
 
 export const metadata: Metadata = {
   title: 'Pizza, Burger & Juice Delivery in Chinnasalem | Sendhur Juice and Snacks',
@@ -32,16 +33,18 @@ export default function RootLayout({
           rel="stylesheet"
         />
         <meta name="theme-color" content="#FF7043" />
-        <PwaRegistry />
       </head>
       <body className="font-body antialiased">
-        <FirebaseClientProvider>
-          <CartProvider>
-            {children}
-            <Toaster />
-            <OrderConfirmation />
-          </CartProvider>
-        </FirebaseClientProvider>
+        <PWAProvider>
+          <PwaRegistry />
+          <FirebaseClientProvider>
+            <CartProvider>
+              {children}
+              <Toaster />
+              <OrderConfirmation />
+            </CartProvider>
+          </FirebaseClientProvider>
+        </PWAProvider>
       </body>
     </html>
   );

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import AdminSidebar from '@/components/AdminSidebar';
-import AuthGuard from '@/components/AuthGuard';
 
 export const metadata: Metadata = {
   title: 'Admin Panel | Sendhur Juice and Snacks',
@@ -13,8 +12,6 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <AuthGuard>
-      <AdminSidebar>{children}</AdminSidebar>
-    </AuthGuard>
+    <AdminSidebar>{children}</AdminSidebar>
   );
 }

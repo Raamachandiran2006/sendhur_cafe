@@ -1,9 +1,29 @@
 'use server';
 
 import { z } from 'zod';
-import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, getDoc, doc } from 'firebase/firestore';
+import { getFirestore, addDoc, serverTimestamp, getDoc, doc, collection } from 'firebase/firestore';
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { firebaseConfig } from '@/firebase/config';
 import type { CartItemType, OrderType, ChargesType } from '@/lib/types';
+
+// Server-side Firebase initialization
+function getDb() {
+  if (!getApps().length) {
+    let firebaseApp;
+    try {
+      firebaseApp = initializeApp();
+    } catch (e) {
+      if (process.env.NODE_ENV === "production") {
+        console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
+      }
+      firebaseApp = initializeApp(firebaseConfig);
+    }
+    return getFirestore(firebaseApp);
+  }
+  return getFirestore(getApp());
+}
+
+const db = getDb();
 
 const customerSchema = z.object({
   name: z.string(),

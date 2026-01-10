@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
@@ -9,6 +8,7 @@ import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
 import { Instagram, MapPin, Phone } from 'lucide-react';
+import { useFirestore } from '@/firebase';
 import {
   Carousel,
   CarouselContent,
@@ -19,11 +19,13 @@ import {
 import { Skeleton } from './ui/skeleton';
 
 export default function Menu() {
+  const db = useFirestore();
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategoryType[]>([]);
 
   useEffect(() => {
+    if (!db) return;
     const itemsUnsubscribe = onSnapshot(collection(db, "menuItems"), (snapshot) => {
       const items: MenuItemType[] = [];
       snapshot.forEach((doc) => {
@@ -53,7 +55,7 @@ export default function Menu() {
       itemsUnsubscribe();
       categoriesUnsubscribe();
     };
-  }, [categories.length, menuData.length]);
+  }, [db, categories.length, menuData.length]);
 
   const itemsByCategory = categories.map(({ name }) => ({
     category: name,

@@ -4,9 +4,9 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { db } from '@/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore } from '@/firebase';
 import {
   Card,
   CardContent,
@@ -40,6 +40,7 @@ type SettingsFormValues = z.infer<typeof formSchema>;
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
+  const db = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -56,6 +57,7 @@ export default function AdminSettingsPage() {
 
   useEffect(() => {
     async function fetchSettings() {
+      if (!db) return;
       try {
         const settingsRef = doc(db, 'settings', 'charges');
         const docSnap = await getDoc(settingsRef);
@@ -80,9 +82,10 @@ export default function AdminSettingsPage() {
       }
     }
     fetchSettings();
-  }, [form, toast]);
+  }, [form, toast, db]);
 
   const onSubmit = async (values: SettingsFormValues) => {
+    if (!db) return;
     setIsSubmitting(true);
     try {
       const settingsRef = doc(db, 'settings', 'charges');

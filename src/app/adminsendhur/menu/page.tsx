@@ -4,11 +4,11 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { db } from '@/lib/firebase';
 import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import menuImages from '@/lib/menu-images.json';
+import { useFirestore } from '@/firebase';
 
 import {
   Card,
@@ -83,6 +83,7 @@ type MenuItemFormValues = z.infer<typeof formSchema>;
 
 export default function AdminMenuPage() {
   const { toast } = useToast();
+  const db = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -112,6 +113,7 @@ export default function AdminMenuPage() {
 
 
   useEffect(() => {
+    if (!db) return;
     const itemsQuery = collection(db, 'menuItems');
     const itemsUnsubscribe = onSnapshot(
       itemsQuery,
@@ -161,7 +163,7 @@ export default function AdminMenuPage() {
       itemsUnsubscribe();
       categoriesUnsubscribe();
     };
-  }, [toast, loading]);
+  }, [db, toast, loading]);
 
   useEffect(() => {
     if (editingItem) {
@@ -187,6 +189,7 @@ export default function AdminMenuPage() {
   };
 
   const handleDeleteItem = async (itemId: string) => {
+    if (!db) return;
     try {
         await deleteDoc(doc(db, 'menuItems', itemId));
         toast({
@@ -204,6 +207,7 @@ export default function AdminMenuPage() {
 
 
   const onSubmit = async (values: MenuItemFormValues) => {
+    if (!db) return;
     setIsSubmitting(true);
     try {
       const newMenuItemData = {
@@ -245,6 +249,7 @@ export default function AdminMenuPage() {
   };
 
   const handleAddCategory = async () => {
+    if (!db) return;
     if (newCategory && newCategoryOrder !== '' && !categories.some(c => c.name === newCategory)) {
         try {
             const newCat: Omit<CategoryType, 'id'> = { name: newCategory, order: Number(newCategoryOrder) };

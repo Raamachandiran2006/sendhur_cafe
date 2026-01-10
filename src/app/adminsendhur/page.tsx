@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { db } from '@/lib/firebase';
 import {
   collection,
   onSnapshot,
@@ -11,6 +10,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import type { OrderType } from '@/lib/types';
+import { useFirestore } from '@/firebase';
 import {
   Card,
   CardContent,
@@ -36,8 +36,10 @@ export default function AdminSendhurPage() {
   const [orders, setOrders] = useState<OrderType[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const db = useFirestore();
 
   useEffect(() => {
+    if (!db) return;
     const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
     const unsubscribe = onSnapshot(
       q,
@@ -61,12 +63,13 @@ export default function AdminSendhurPage() {
     );
 
     return () => unsubscribe();
-  }, [toast]);
+  }, [toast, db]);
 
   const handleStatusChange = async (
     orderId: string,
     newStatus: 'PLACED' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED'
   ) => {
+    if (!db) return;
     const orderRef = doc(db, 'orders', orderId);
     try {
       await updateDoc(orderRef, { status: newStatus });

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
@@ -24,54 +24,36 @@ export default function Menu() {
   const [categories, setCategories] = useState<CategoryType[]>([]);
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, "menuItems"), (snapshot) => {
+    const itemsUnsubscribe = onSnapshot(collection(db, "menuItems"), (snapshot) => {
       const items: MenuItemType[] = [];
-      const uniqueCategories = new Map<string, CategoryType>();
-      
       snapshot.forEach((doc) => {
         const item = { id: doc.id, ...(doc.data() as any) };
         items.push(item);
-        if (item.category && !uniqueCategories.has(item.category)) {
-          // Fallback for categories not in the initial list
-          uniqueCategories.set(item.category, { name: item.category, order: (uniqueCategories.size + 1) * 10 });
-        }
       });
-
-      // Update categories from Firestore data, preserving existing order if available
-      setCategories(prevCategories => {
-        const categoryMap = new Map<string, CategoryType>(prevCategories.map(c => [c.name, c]));
-        uniqueCategories.forEach((cat, name) => {
-          if (!categoryMap.has(name)) {
-            categoryMap.set(name, cat);
-          }
-        });
-        // A real implementation might fetch categories from its own collection
-        // For now, we dynamically build and sort
-        const dbCategories = items.map(i => i.category);
-        const allCategories = new Map<string, CategoryType>();
-
-        items.forEach(item => {
-          if(!allCategories.has(item.category)) {
-            // This is a bit of a hack. In a real app, categories and their order
-            // should be stored in their own collection in Firestore.
-            // We are trying to find a pre-defined order, or assigning a high number
-            const existingCat = Array.from(categoryMap.values()).find(c => c.name === item.category);
-            allCategories.set(item.category, {
-              name: item.category,
-              order: existingCat ? existingCat.order : 99,
-            });
-          }
-        });
-
-        return Array.from(allCategories.values()).sort((a,b) => a.order - b.order);
-      });
-      
       setMenuData(items);
-      setLoading(false);
+      if (categories.length > 0) {
+        setLoading(false);
+      }
     });
 
-    return () => unsubscribe();
-  }, []);
+    const categoriesQuery = query(collection(db, 'categories'), orderBy('order'));
+    const categoriesUnsubscribe = onSnapshot(categoriesQuery, (snapshot) => {
+      const cats: CategoryType[] = [];
+      snapshot.forEach((doc) => {
+        cats.push({ id: doc.id, ...(doc.data() as any) });
+      });
+      setCategories(cats);
+      if (menuData.length > 0 || snapshot.empty) {
+        setLoading(false);
+      }
+    });
+
+
+    return () => {
+      itemsUnsubscribe();
+      categoriesUnsubscribe();
+    };
+  }, [categories.length, menuData.length]);
 
   const itemsByCategory = categories.map(({ name }) => ({
     category: name,
@@ -104,7 +86,7 @@ export default function Menu() {
       </div>
       <Separator />
 
-      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden">
+      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden h-28 sm:h-32 md:h-36 flex items-center">
         <div className="absolute inset-0 z-0">
             <span className="absolute top-[10%] left-[5%] text-lg sm:text-2xl opacity-20">🍕</span>
             <span className="absolute top-[20%] left-[80%] text-xl sm:text-4xl opacity-20">🍕</span>
@@ -114,7 +96,7 @@ export default function Menu() {
             <span className="absolute top-[90%] left-[50%] text-lg sm:text-3xl opacity-20">🍕</span>
             <span className="absolute top-[5%] left-[95%] text-lg sm:text-2xl opacity-20">🍕</span>
         </div>
-        <h2 className="relative z-10 text-xl sm:text-2xl font-bold tracking-tight font-headline p-2 sm:p-4 text-left">
+        <h2 className="relative z-10 text-lg sm:text-xl font-bold tracking-tight font-headline p-2 sm:p-4 text-left">
           Pizza, Burger &amp; Fresh Juice Home Delivery in Chinnasalem<MapPin className="inline-block ml-2 h-5 w-5 sm:h-6 sm:w-6" />
         </h2>
       </div>

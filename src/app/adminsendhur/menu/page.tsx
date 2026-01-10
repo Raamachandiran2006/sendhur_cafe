@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { db } from '@/lib/firebase';
-import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 
@@ -110,47 +110,56 @@ export default function AdminMenuPage() {
 
 
   useEffect(() => {
-    const q = collection(db, 'menuItems');
-    const unsubscribe = onSnapshot(
-      q,
+    const itemsQuery = collection(db, 'menuItems');
+    const itemsUnsubscribe = onSnapshot(
+      itemsQuery,
       (querySnapshot) => {
         const items: MenuItemType[] = [];
-        const uniqueCategories = new Map<string, CategoryType>();
-        
         querySnapshot.forEach((doc) => {
           const item = { id: doc.id, ...(doc.data() as Omit<MenuItemType, 'id'>) };
           items.push(item);
-          if (item.category && !uniqueCategories.has(item.category)) {
-            uniqueCategories.set(item.category, { name: item.category, order: (uniqueCategories.size + 1) * 10 });
-          }
         });
         setMenuItems(items);
-        
-        setCategories(prevCategories => {
-            const existingCategories = new Map<string, CategoryType>(prevCategories.map(c => [c.name, c]));
-            uniqueCategories.forEach((cat, name) => {
-                if (!existingCategories.has(name)) {
-                    existingCategories.set(name, cat);
-                }
-            });
-            return Array.from(existingCategories.values()).sort((a, b) => a.order - b.order);
-        });
-
-        setLoading(false);
+        if(!loading) setLoading(false);
       },
       (error) => {
         console.error('Error fetching menu items: ', error);
-        setLoading(false);
         toast({
           variant: 'destructive',
           title: 'Error fetching menu',
           description: 'Could not load menu items from the database.',
         });
+        setLoading(false);
       }
     );
 
-    return () => unsubscribe();
-  }, [toast]);
+    const categoriesQuery = query(collection(db, 'categories'), orderBy('order'));
+    const categoriesUnsubscribe = onSnapshot(
+      categoriesQuery,
+      (querySnapshot) => {
+        const cats: CategoryType[] = [];
+        querySnapshot.forEach((doc) => {
+          cats.push({ id: doc.id, ...(doc.data() as Omit<CategoryType, 'id'>) });
+        });
+        setCategories(cats);
+        setLoading(false);
+      },
+      (error) => {
+        console.error('Error fetching categories: ', error);
+        toast({
+          variant: 'destructive',
+          title: 'Error fetching categories',
+          description: 'Could not load categories from the database.',
+        });
+        setLoading(false);
+      }
+    )
+
+    return () => {
+      itemsUnsubscribe();
+      categoriesUnsubscribe();
+    };
+  }, [toast, loading]);
 
   useEffect(() => {
     if (editingItem) {
@@ -228,16 +237,23 @@ export default function AdminMenuPage() {
     }
   };
 
-  const handleAddCategory = () => {
+  const handleAddCategory = async () => {
     if (newCategory && newCategoryOrder !== '' && !categories.some(c => c.name === newCategory)) {
-        const newCat: CategoryType = { name: newCategory, order: Number(newCategoryOrder) };
-        const updatedCategories = [...categories, newCat].sort((a,b) => a.order - b.order);
-        setCategories(updatedCategories);
-        form.setValue('category', newCategory);
-        toast({
-            title: 'Category Added',
-            description: `"${newCategory}" has been added.`,
-        });
+        try {
+            const newCat: Omit<CategoryType, 'id'> = { name: newCategory, order: Number(newCategoryOrder) };
+            await addDoc(collection(db, 'categories'), newCat);
+            form.setValue('category', newCategory);
+            toast({
+                title: 'Category Added',
+                description: `"${newCategory}" has been added.`,
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Failed to add category',
+                description: 'Could not save the new category to the database.'
+            });
+        }
     }
     setNewCategory('');
     setNewCategoryOrder('');
@@ -389,7 +405,7 @@ export default function AdminMenuPage() {
                         </FormControl>
                         <SelectContent>
                           {categories.map((cat) => (
-                            <SelectItem key={cat.name} value={cat.name}>{cat.name}</SelectItem>
+                            <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>

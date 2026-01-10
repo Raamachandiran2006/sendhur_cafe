@@ -35,7 +35,7 @@ export default function QuantitySelector({
       <Button
         variant="outline"
         size="icon"
-        className="h-8 w-8 md:h-9 md:w-9"
+        className="h-8 w-8"
         onClick={handleDecrement}
         aria-label="Decrease quantity"
       >
@@ -43,8 +43,7 @@ export default function QuantitySelector({
       </Button>
       <Input
         type="number"
-        step="1"
-        className="w-12 text-center mx-1 h-8 md:h-9"
+        className="w-12 text-center mx-1 h-8"
         value={quantity}
         onChange={handleChange}
         onBlur={(e) => {
@@ -53,12 +52,13 @@ export default function QuantitySelector({
             }
         }}
         min="1"
+        step="1"
         aria-live="polite"
       />
       <Button
         variant="outline"
         size="icon"
-        className="h-8 w-8 md:h-9 md:w-9"
+        className="h-8 w-8"
         onClick={handleIncrement}
         aria-label="Increase quantity"
       >

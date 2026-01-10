@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { db } from '@/lib/firebase';
-import { collection, addDoc, onSnapshot } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 
@@ -34,9 +34,20 @@ import {
   DialogTrigger,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2, Plus, MoreHorizontal } from 'lucide-react';
+import { Loader2, Plus, MoreHorizontal, Trash2 } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -56,6 +67,7 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
@@ -63,9 +75,7 @@ const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
   category: z.string().min(1, 'Please select a category.'),
-  // The image will be handled as a FileList, but for validation we check the length.
-  // This will be processed before being sent to Firestore.
-  image: z.any().refine((files) => files?.length == 1, 'Image is required.'),
+  image: z.any().optional(),
 });
 
 type MenuItemFormValues = z.infer<typeof formSchema>;
@@ -75,7 +85,8 @@ export default function AdminMenuPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<MenuItemType | null>(null);
   const [categories, setCategories] = useState<CategoryType[]>([]);
   const [isAddCategoryDialogOpen, setIsAddCategoryDialogOpen] = useState(false);
   const [newCategory, setNewCategory] = useState('');
@@ -110,13 +121,11 @@ export default function AdminMenuPage() {
           const item = { id: doc.id, ...(doc.data() as Omit<MenuItemType, 'id'>) };
           items.push(item);
           if (item.category && !uniqueCategories.has(item.category)) {
-            // This is a simplified approach. Ideally, categories would be a separate collection.
             uniqueCategories.set(item.category, { name: item.category, order: (uniqueCategories.size + 1) * 10 });
           }
         });
         setMenuItems(items);
         
-        // If there are categories in state, merge with new ones, otherwise set them
         setCategories(prevCategories => {
             const existingCategories = new Map<string, CategoryType>(prevCategories.map(c => [c.name, c]));
             uniqueCategories.forEach((cat, name) => {
@@ -143,25 +152,68 @@ export default function AdminMenuPage() {
     return () => unsubscribe();
   }, [toast]);
 
+  useEffect(() => {
+    if (editingItem) {
+      form.reset(editingItem);
+      setIsItemDialogOpen(true);
+    } else {
+      form.reset({ name: '', price: 0, category: '' });
+    }
+  }, [editingItem, form]);
+
+  const handleEditClick = (item: MenuItemType) => {
+    setEditingItem(item);
+  };
+
+  const handleAddNewClick = () => {
+    setEditingItem(null);
+    setIsItemDialogOpen(true);
+  };
+
+  const handleDeleteItem = async (itemId: string) => {
+    try {
+        await deleteDoc(doc(db, 'menuItems', itemId));
+        toast({
+            title: 'Item Deleted',
+            description: 'The menu item has been successfully deleted.',
+        });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Uh oh! Something went wrong.',
+            description: 'Could not delete the item.',
+        });
+    }
+  };
+
 
   const onSubmit = async (values: MenuItemFormValues) => {
     setIsSubmitting(true);
     try {
-      // NOTE: Image upload logic is not implemented yet.
-      // We are just storing a placeholder URL for now.
-      const newMenuItem = {
+      const newMenuItemData = {
         name: values.name,
         price: values.price,
         category: values.category,
-        imageUrl: 'https://placehold.co/400x400/FF7043/FFFFFF?text=Image',
+        imageUrl: editingItem?.imageUrl || 'https://placehold.co/400x400/FF7043/FFFFFF?text=Image',
       };
-      await addDoc(collection(db, 'menuItems'), newMenuItem);
-      toast({
-        title: 'Item Added!',
-        description: `${values.name} has been added to the menu.`,
-      });
+
+      if (editingItem) {
+        const itemRef = doc(db, 'menuItems', editingItem.id);
+        await updateDoc(itemRef, newMenuItemData);
+        toast({
+            title: 'Item Updated!',
+            description: `${values.name} has been updated.`,
+        });
+      } else {
+        await addDoc(collection(db, 'menuItems'), newMenuItemData);
+        toast({
+          title: 'Item Added!',
+          description: `${values.name} has been added to the menu.`,
+        });
+      }
       form.reset();
-      setIsDialogOpen(false);
+      setIsItemDialogOpen(false);
+      setEditingItem(null);
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -190,6 +242,13 @@ export default function AdminMenuPage() {
     setNewCategory('');
     setNewCategoryOrder('');
     setIsAddCategoryDialogOpen(false);
+  };
+  
+  const handleDialogClose = (open: boolean) => {
+    if (!open) {
+      setEditingItem(null);
+    }
+    setIsItemDialogOpen(open);
   };
 
   const imageRef = form.register("image");
@@ -235,9 +294,29 @@ export default function AdminMenuPage() {
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
-                                        <DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleEditClick(item)}>
                                             Edit
                                         </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                                                    Delete
+                                                </DropdownMenuItem>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This action cannot be undone. This will permanently delete the menu item.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDeleteItem(item.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                               </TableCell>
@@ -248,18 +327,17 @@ export default function AdminMenuPage() {
           </CardContent>
       </Card>
       
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogTrigger asChild>
-          <Button className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-lg" size="icon">
+        <Button onClick={handleAddNewClick} className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-lg" size="icon">
             <Plus className="h-8 w-8" />
             <span className="sr-only">Add New Item</span>
-          </Button>
-        </DialogTrigger>
+        </Button>
+      
+      <Dialog open={isItemDialogOpen} onOpenChange={handleDialogClose}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Add New Item</DialogTitle>
+            <DialogTitle>{editingItem ? 'Edit Item' : 'Add New Item'}</DialogTitle>
             <DialogDescription>
-              Fill out the form to add a new item to your menu.
+              {editingItem ? 'Update the details for this menu item.' : 'Fill out the form to add a new item to your menu.'}
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
@@ -344,7 +422,7 @@ export default function AdminMenuPage() {
                   {isSubmitting && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Add Item
+                  {editingItem ? 'Save Changes' : 'Add Item'}
                 </Button>
               </DialogFooter>
             </form>

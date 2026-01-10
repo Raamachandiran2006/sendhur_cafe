@@ -61,10 +61,11 @@ export default function LocationGate({ children }: { children: React.ReactNode }
                     }
                 },
                 (error) => {
-                    // User denied permission or an error occurred.
+                    // User denied permission or an error occurred (including timeout).
                     console.warn(`Geolocation error: ${error.message}`);
                     setStatus('permission_denied');
-                }
+                },
+                { timeout: 5000 } // Add a 5-second timeout
             );
         };
 

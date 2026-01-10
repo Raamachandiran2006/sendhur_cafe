@@ -63,7 +63,7 @@ export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart
         <SheetTrigger asChild>
           {trigger}
         </SheetTrigger>
-        <SheetContent className="flex flex-col">
+        <SheetContent className="flex flex-col w-full sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>Your Cart</SheetTitle>
             <SheetDescription>

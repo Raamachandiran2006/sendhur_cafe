@@ -10,18 +10,10 @@
 // 6. Copy the config object and paste its values here.
 
 export const firebaseConfig = {
-  // Replace with your project's apiKey
-  apiKey: "AIzaSyYOUR_API_KEY_HERE",
-  // Replace with your project's authDomain
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  // Replace with your project's projectId
-  projectId: "YOUR_PROJECT_ID",
-  // Replace with your project's storageBucket
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  // Replace with your project's messagingSenderId
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  // Replace with your project's appId
-  appId: "YOUR_APP_ID",
-  // measurementId is optional
-  measurementId: "YOUR_MEASUREMENT_ID"
+  apiKey: "AIzaSyADzQ5mye_bchOlqyq51_Y9AFk5M66SwSY",
+  authDomain: "sendhur-148be.firebaseapp.com",
+  projectId: "sendhur-148be",
+  storageBucket: "sendhur-148be.appspot.com",
+  messagingSenderId: "979574909680",
+  appId: "1:979574909680:web:8dbe5ef6a42b08f1f0b035"
 };

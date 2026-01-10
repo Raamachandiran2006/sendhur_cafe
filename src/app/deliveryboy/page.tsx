@@ -8,8 +8,10 @@ import {
   orderBy,
   where,
   FirestoreError,
+  doc,
+  updateDoc,
 } from 'firebase/firestore';
-import type { OrderType } from '@/lib/types';
+import type { OrderType, OrderStatus } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import {
   Card,
@@ -68,6 +70,31 @@ export default function DeliveryBoyPage() {
 
     return () => unsubscribe();
   }, [db, toast]);
+
+  const handleStatusChange = async (
+    orderId: string,
+    newStatus: OrderStatus
+  ) => {
+    if (!db) return;
+    const orderRef = doc(db, 'orders', orderId);
+    try {
+      await updateDoc(orderRef, { status: newStatus });
+      toast({
+        title: 'Order Status Updated',
+        description: `Order #${orderId} is now ${newStatus}.`,
+      });
+      // Close calculator on successful status change
+      setShowCashCalculator(null);
+      setCustomerPaid('');
+    } catch (error) {
+      console.error('Error updating status: ', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not update order status.',
+      });
+    }
+  };
   
   const handleCashClick = (orderId: string) => {
     if (showCashCalculator === orderId) {
@@ -186,6 +213,7 @@ export default function DeliveryBoyPage() {
                                {calculateReturnAmount(order.totalAmount)}
                             </div>
                         </div>
+                        <Button className="w-full" onClick={() => handleStatusChange(order.id, 'DELIVERED')}>Collected</Button>
                     </div>
                 )}
               </CardFooter>

@@ -54,7 +54,7 @@ export default function Menu() {
   const handleInstallClick = async () => {
     if (!installPrompt) return;
     // Show the install prompt
-    await installPrompt.prompt();
+    installPrompt.prompt();
     // Wait for the user to respond to the prompt
     const { outcome } = await installPrompt.userChoice;
     // Optionally, send analytics event with outcome of user interaction
@@ -114,12 +114,6 @@ export default function Menu() {
           </h1>
         </div>
         <div className="flex items-center gap-2">
-          {installPrompt && (
-            <Button variant="outline" size="icon" onClick={handleInstallClick} title="Install App">
-              <Download className="h-5 w-5" />
-              <span className="sr-only">Install App</span>
-            </Button>
-          )}
           <a href="tel:+919363338636">
             <Button variant="outline" size="icon">
               <Phone className="h-5 w-5" />
@@ -135,6 +129,15 @@ export default function Menu() {
         </div>
       </div>
       <Separator />
+
+      {installPrompt && (
+        <div className="py-2">
+            <Button onClick={handleInstallClick} className="w-full" variant="outline">
+                <Download className="mr-2 h-4 w-4" />
+                Install Now
+            </Button>
+        </div>
+      )}
 
       <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden h-28 sm:h-32 md:h-36 flex items-center">
         <div className="absolute inset-0 z-0">

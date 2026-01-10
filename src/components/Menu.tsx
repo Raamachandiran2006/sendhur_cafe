@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
 
+// This is a browser-specific event, so we define a type for it.
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{
@@ -37,7 +38,9 @@ export default function Menu() {
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
+      // Prevent the mini-infobar from appearing on mobile
       e.preventDefault();
+      // Stash the event so it can be triggered later.
       setInstallPrompt(e as BeforeInstallPromptEvent);
     };
 
@@ -50,10 +53,15 @@ export default function Menu() {
 
   const handleInstallClick = async () => {
     if (!installPrompt) return;
+    // Show the install prompt
     await installPrompt.prompt();
+    // Wait for the user to respond to the prompt
     const { outcome } = await installPrompt.userChoice;
+    // Optionally, send analytics event with outcome of user interaction
+    console.log(`User response to the install prompt: ${outcome}`);
+    // We've used the prompt, and can't use it again, so clear it
     if (outcome === 'accepted') {
-      setInstallPrompt(null);
+        setInstallPrompt(null);
     }
   };
 
@@ -107,7 +115,7 @@ export default function Menu() {
         </div>
         <div className="flex items-center gap-2">
           {installPrompt && (
-            <Button variant="outline" size="icon" onClick={handleInstallClick}>
+            <Button variant="outline" size="icon" onClick={handleInstallClick} title="Install App">
               <Download className="h-5 w-5" />
               <span className="sr-only">Install App</span>
             </Button>

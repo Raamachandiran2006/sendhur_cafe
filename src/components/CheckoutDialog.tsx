@@ -27,7 +27,6 @@ import { placeOrder } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
-import OrderConfirmation from './OrderConfirmation';
 import type { ChargesType } from '@/lib/types';
 import { Separator } from './ui/separator';
 import { doc, getDoc } from 'firebase/firestore';
@@ -53,11 +52,10 @@ export default function CheckoutDialog({
   open,
   onOpenChange,
 }: CheckoutDialogProps) {
-  const { cartItems, totalPrice, clearCart } = useCart();
+  const { cartItems, totalPrice, clearCart, showConfirmation } = useCart();
   const { toast } = useToast();
   const db = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showConfirmation, setShowConfirmation] = useState(false);
   const [charges, setCharges] = useState<ChargesType>({ parcelCharge: 0, deliveryCharge: 0 });
   const [isFetchingCharges, setIsFetchingCharges] = useState(true);
 
@@ -129,7 +127,7 @@ export default function CheckoutDialog({
 
         clearCart();
         onOpenChange(false);
-        setShowConfirmation(true);
+        showConfirmation();
         form.reset();
       } else {
         throw new Error(result.error || 'Failed to place order.');
@@ -148,10 +146,6 @@ export default function CheckoutDialog({
   
   const handleDialogChange = (isOpen: boolean) => {
     onOpenChange(isOpen);
-    if (!isOpen) {
-      // Don't reset form on close, so user can see their autofilled details
-      // form.reset(); 
-    }
   };
 
 
@@ -263,7 +257,6 @@ export default function CheckoutDialog({
           </Form>
         </DialogContent>
       </Dialog>
-      <OrderConfirmation open={showConfirmation} onOpenChange={setShowConfirmation} />
     </>
   );
 }

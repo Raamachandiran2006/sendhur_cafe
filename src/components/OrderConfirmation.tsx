@@ -3,27 +3,23 @@ import { useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from './ui/button';
 import { CheckCircle2 } from 'lucide-react';
+import { useCart } from '@/context/CartProvider';
 
-interface OrderConfirmationProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
 
-export default function OrderConfirmation({
-  open,
-  onOpenChange,
-}: OrderConfirmationProps) {
+export default function OrderConfirmation() {
+  const { isConfirmationVisible, hideConfirmation } = useCart();
+  
   useEffect(() => {
-    if (open) {
+    if (isConfirmationVisible) {
       const timer = setTimeout(() => {
-        onOpenChange(false);
+        hideConfirmation();
       }, 4000); // Auto-close after 4 seconds
 
       return () => clearTimeout(timer); // Cleanup timer on unmount
     }
-  }, [open, onOpenChange]);
+  }, [isConfirmationVisible, hideConfirmation]);
 
-  if (!open) return null;
+  if (!isConfirmationVisible) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background p-4 text-center">
@@ -40,7 +36,7 @@ export default function OrderConfirmation({
             <p className="text-muted-foreground mb-8 max-w-sm">
                 We will call you in a minute.
             </p>
-            <Button onClick={() => onOpenChange(false)} size="lg">Continue Shopping</Button>
+            <Button onClick={() => hideConfirmation()} size="lg">Continue Shopping</Button>
         </div>
     </div>
   );

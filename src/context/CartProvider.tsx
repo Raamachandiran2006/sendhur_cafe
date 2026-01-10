@@ -12,6 +12,9 @@ interface CartContextType {
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
+  isConfirmationVisible: boolean;
+  showConfirmation: () => void;
+  hideConfirmation: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -20,7 +23,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [cartItems, setCartItems] = useState<CartItemType[]>([]);
+  const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
   const { toast } = useToast();
+
+  const showConfirmation = () => setIsConfirmationVisible(true);
+  const hideConfirmation = () => setIsConfirmationVisible(false);
 
   const addToCart = (
     item: MenuItemType,
@@ -80,6 +87,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
         clearCart,
         totalItems,
         totalPrice,
+        isConfirmationVisible,
+        showConfirmation,
+        hideConfirmation,
       }}
     >
       {children}

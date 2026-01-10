@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { CartProvider } from '@/context/CartProvider';
 import PwaRegistry from '@/components/PwaRegistry';
 import { FirebaseClientProvider } from '@/firebase';
+import OrderConfirmation from '@/components/OrderConfirmation';
 
 export const metadata: Metadata = {
   title: 'Pizza, Burger & Juice Delivery in Chinnasalem | Sendhur Juice and Snacks',
@@ -38,6 +39,7 @@ export default function RootLayout({
           <CartProvider>
             {children}
             <Toaster />
+            <OrderConfirmation />
           </CartProvider>
         </FirebaseClientProvider>
       </body>

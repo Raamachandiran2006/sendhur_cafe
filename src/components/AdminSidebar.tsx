@@ -14,15 +14,14 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { ClipboardList, LayoutGrid, ShoppingBag, Settings, History } from 'lucide-react';
+import { ClipboardList, LayoutGrid, ShoppingBag, Settings, History, BellRing } from 'lucide-react';
 import { Button } from './ui/button';
+import { AdminProvider, useAdmin } from '@/context/AdminProvider';
+import { cn } from '@/lib/utils';
 
-export default function AdminSidebar({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function AdminSidebarInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { isRinging } = useAdmin();
 
   return (
     <SidebarProvider>
@@ -96,9 +95,22 @@ export default function AdminSidebar({
         <header className="flex h-12 items-center gap-2 border-b bg-background px-4">
           <SidebarTrigger />
           <h1 className="flex-1 text-lg font-semibold">Admin Panel</h1>
+          {isRinging && <BellRing className={cn("text-primary animate-pulse")} />}
         </header>
         {children}
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+export default function AdminSidebar({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AdminProvider>
+      <AdminSidebarInner>{children}</AdminSidebarInner>
+    </AdminProvider>
   );
 }

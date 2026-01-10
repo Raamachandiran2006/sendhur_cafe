@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import {
   collection,
   onSnapshot,
@@ -27,23 +27,15 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Loader2, BellRing } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { useAdmin } from '@/context/AdminProvider';
 
 export default function AdminSendhurPage() {
   const [orders, setOrders] = useState<OrderType[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const db = useFirestore();
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isRinging, setIsRinging] = useState(false);
-
-  useEffect(() => {
-    // Initialize Audio on the client side
-    if (typeof window !== 'undefined') {
-      audioRef.current = new Audio('/ringtone.mp3');
-      audioRef.current.loop = true;
-    }
-  }, []);
+  const { stopRingtone, hasUnseenOrder } = useAdmin();
 
   useEffect(() => {
     if (!db) return;
@@ -56,22 +48,10 @@ export default function AdminSendhurPage() {
       q,
       (querySnapshot) => {
         const ordersData: OrderType[] = [];
-        let hasUnseenOrder = false;
         querySnapshot.forEach((doc) => {
           const order = { id: doc.id, ...(doc.data() as Omit<OrderType, 'id'>) };
           ordersData.push(order);
-          if (order.status === 'PLACED' && !order.isSeen) {
-            hasUnseenOrder = true;
-          }
         });
-
-        if (hasUnseenOrder && audioRef.current) {
-          audioRef.current.play().catch(e => console.error("Audio play failed:", e));
-          setIsRinging(true);
-        } else if (!hasUnseenOrder && audioRef.current && isRinging) {
-          audioRef.current.pause();
-          setIsRinging(false);
-        }
 
         setOrders(ordersData);
         setLoading(false);
@@ -88,29 +68,30 @@ export default function AdminSendhurPage() {
     );
 
     return () => unsubscribe();
-  }, [toast, db, isRinging]);
-
-  const stopRingtone = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
-    setIsRinging(false);
-  };
+  }, [toast, db]);
   
-  const handleMarkAsSeen = async (orderId: string) => {
-    if (!db) return;
-    const orderRef = doc(db, 'orders', orderId);
+  const handleMarkAllAsSeen = async () => {
+    if (!db || !hasUnseenOrder) return;
+    
+    stopRingtone(); // Stop the sound immediately
+
+    const unseenOrders = orders.filter(o => o.status === 'PLACED' && !o.isSeen);
+    
+    // Batch update documents
+    const promises = unseenOrders.map(order => {
+        const orderRef = doc(db, 'orders', order.id);
+        return updateDoc(orderRef, { isSeen: true });
+    });
+
     try {
-      await updateDoc(orderRef, { isSeen: true });
-      stopRingtone();
+        await Promise.all(promises);
     } catch (error) {
-      console.error('Error marking order as seen: ', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Could not update order.',
-      });
+        console.error('Error marking orders as seen: ', error);
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Could not update all new orders.',
+        });
     }
   };
 
@@ -164,17 +145,7 @@ export default function AdminSendhurPage() {
     }
   }
 
-  const renderActionButtons = (order: OrderType) => {
-    const isNewUnseen = order.status === 'PLACED' && !order.isSeen;
-
-    if (isNewUnseen) {
-        return (
-            <Button className="w-full" onClick={() => handleMarkAsSeen(order.id)}>
-                <BellRing className="mr-2" /> Mark as Seen
-            </Button>
-        );
-    }
-    
+  const renderActionButtons = (order: OrderType) => {    
     switch (order.status) {
       case 'PLACED':
         return (
@@ -193,12 +164,12 @@ export default function AdminSendhurPage() {
       case 'DELIVERED':
       case 'CANCELLED':
       default:
-        return null; // No actions for out for delivery, completed or cancelled orders
+        return null;
     }
   };
 
   return (
-    <div className="container mx-auto py-8">
+    <div className="container mx-auto py-8" onClick={hasUnseenOrder ? handleMarkAllAsSeen : undefined}>
       <h1 className="text-3xl font-bold mb-6">Live Orders</h1>
 
       {loading ? (

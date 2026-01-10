@@ -162,7 +162,7 @@ export default function CheckoutDialog({
                 {isSubmitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Place Order (₹{totalPrice.toFixed(2)})
+                Place Order (Rs.{totalPrice.toFixed(2)})
               </Button>
             </DialogFooter>
           </form>

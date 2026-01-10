@@ -95,7 +95,7 @@ export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart
                         <div className="flex-1 min-w-0">
                           <h3 className="font-semibold truncate">{item.name}</h3>
                           <p className="text-sm text-muted-foreground">
-                            ₹{item.price.toFixed(2)}
+                            Rs.{item.price.toFixed(2)}
                           </p>
                           <div className="mt-2">
                              <QuantitySelector
@@ -123,7 +123,7 @@ export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart
               <SheetFooter className="sm:flex-col sm:space-x-0">
                  <div className="flex justify-between font-bold text-lg mb-4">
                     <span>Total:</span>
-                    <span>₹{totalPrice.toFixed(2)}</span>
+                    <span>Rs.{totalPrice.toFixed(2)}</span>
                 </div>
                 <Button
                   className="w-full"

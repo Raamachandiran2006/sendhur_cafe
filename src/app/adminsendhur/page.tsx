@@ -158,7 +158,7 @@ export default function AdminSendhurPage() {
                 </div>
                 <Separator className="my-4" />
                 <div className="text-right font-bold text-lg">
-                  <p>Total: ₹{order.totalAmount.toFixed(2)}</p>
+                  <p>Total: Rs.{order.totalAmount.toFixed(2)}</p>
                 </div>
               </CardContent>
               <CardFooter className="flex-col items-stretch gap-4">

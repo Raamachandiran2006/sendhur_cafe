@@ -48,7 +48,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
         <div className="p-2 pb-1 md:p-4 md:pb-2">
           <CardTitle className="font-headline text-sm md:text-base">{item.name}</CardTitle>
           <CardDescription className="text-primary font-bold text-sm md:text-base">
-            ₹{item.price.toFixed(2)}
+            Rs.{item.price.toFixed(2)}
           </CardDescription>
         </div>
       </CardHeader>

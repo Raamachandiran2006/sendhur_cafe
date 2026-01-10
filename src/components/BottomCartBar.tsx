@@ -19,7 +19,7 @@ export default function BottomCartBar() {
                 <span className="font-bold">{totalItems} {totalItems > 1 ? 'Items' : 'Item'}</span>
             </div>
             <div className="flex items-center">
-                <span className="font-bold mr-4">₹{totalPrice.toFixed(2)}</span>
+                <span className="font-bold mr-4">Rs.{totalPrice.toFixed(2)}</span>
                 <span className="font-semibold">View Cart</span>
             </div>
         </button>

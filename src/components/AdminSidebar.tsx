@@ -14,7 +14,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { ClipboardList, LayoutGrid, ShoppingBag, Settings, History, Bike } from 'lucide-react';
+import { ClipboardList, LayoutGrid, ShoppingBag, Settings, History } from 'lucide-react';
 import { Button } from './ui/button';
 
 export default function AdminSidebar({
@@ -74,18 +74,6 @@ export default function AdminSidebar({
                 <Link href="/adminsendhur/menu">
                   <LayoutGrid />
                   <span>Menu</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/adminsendhur/delivery-boy')}
-                tooltip="Delivery Boy"
-              >
-                <Link href="/adminsendhur/delivery-boy">
-                  <Bike />
-                  <span>Delivery Boy</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

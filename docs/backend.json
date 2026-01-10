@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "JuiceOrder": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JuiceOrder",
+      "type": "object",
+      "description": "Represents a customer order for juices and milkshakes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the juice order."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the order was placed.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the order (e.g., PLACED, PROCESSING, DELIVERED).",
+          "format": "string"
+        },
+        "items": {
+          "type": "array",
+          "description": "Array of items in the order.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Name of the customer who placed the order."
+        },
+        "customerMobileNumber": {
+          "type": "string",
+          "description": "Mobile number of the customer."
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "description": "Delivery address for the order."
+        },
+        "deliveryLandmark": {
+          "type": "string",
+          "description": "Optional landmark for the delivery address."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount for the order."
+        }
+      },
+      "required": [
+        "id",
+        "createdAt",
+        "status",
+        "items",
+        "customerName",
+        "customerMobileNumber",
+        "deliveryAddress",
+        "totalAmount"
+      ]
+    },
+    "MenuItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MenuItem",
+      "type": "object",
+      "description": "Represents an item on the juice shop menu.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the menu item."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the menu item."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the menu item."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the menu item (e.g., Juices, Milkshakes, Combos)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image for the menu item.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "category"
+      ]
+    },
+    "AdminUser": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AdminUser",
+      "type": "object",
+      "description": "Represents an administrator user for the admin panel.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the admin user."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username for the admin user."
+        }
+      },
+      "required": [
+        "id",
+        "username"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/orders/{orderId}",
+        "definition": {
+          "entityName": "JuiceOrder",
+          "schema": {
+            "$ref": "#/backend/entities/JuiceOrder"
+          },
+          "description": "Collection to store customer orders. Includes order details like items, customer information, timestamp, and status.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/menu_items/{menuItemId}",
+        "definition": {
+          "entityName": "MenuItem",
+          "schema": {
+            "$ref": "#/backend/entities/MenuItem"
+          },
+          "description": "Collection containing the juice shop menu items with details like name, price, category, and image URL.",
+          "params": [
+            {
+              "name": "menuItemId",
+              "description": "Unique identifier for the menu item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/admin_users/{adminUserId}",
+        "definition": {
+          "entityName": "AdminUser",
+          "schema": {
+            "$ref": "#/backend/entities/AdminUser"
+          },
+          "description": "Collection to store administrator user information. This is used to authenticate admins in the admin panel.",
+          "params": [
+            {
+              "name": "adminUserId",
+              "description": "Unique identifier for the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Given the application's requirements for a customer-facing juice shop ordering system with write-only access from the customer side, the Firestore structure is designed for simplicity and security. Since there's no authentication required for customers and no admin dashboard initially, we focus on a single collection to store orders submitted by customers. To enable admin access later, an `/admin_users/{uid}` collection can be used.\n\nTo achieve Authorization Independence (Strategy A), since there are no explicit authorization needs right now (no user accounts, public menu), we are primarily focused on the principle of making the structure easily extensible. The structure anticipates future needs for access control (e.g., an admin panel). If admins are added later, this could be expanded to include other admin-specific data.\n\nThe chosen structure supports the required QAPs by focusing on clear segregation. All orders are written to the same collection with consistent properties. If we add a concept of 'draft' orders later, those should be in a separate collection.\n\n"
+  }
+}

@@ -1,0 +1,121 @@
+/**
+ * @fileoverview Firestore Security Rules for the Juice Shop application.
+ *
+ * @description
+ * This ruleset defines the access control policy for the Juice Shop's Firestore
+ * database. It establishes a clear separation between public, customer-facing
+ * actions and private, admin-only operations.
+ *
+ * Core Philosophy:
+ * The security model is designed to support an anonymous, write-only pattern for
+ * customers placing orders, while granting comprehensive management capabilities
+ * to a verified set of administrators. Public data, like the menu, is openly
+ * readable to all.
+ *
+ * Data Structure:
+ * The database consists of three distinct, top-level collections:
+ * 1. /menu_items: A public collection of all products available for purchase.
+ * 2. /orders: A collection where anonymous customers can create new orders.
+ *    Once created, orders can only be accessed and managed by administrators.
+ * 3. /admin_users: A private collection that lists the UIDs of administrator
+ *    users. A user's existence in this collection grants them admin privileges
+ *    across the application.
+ *
+ * Key Security Decisions:
+ * - Customer Anonymity: Customers do not need to sign in to browse the menu
+ *   or place an order. Order creation is open to facilitate a frictionless
+ *   user experience.
+ * - Admin Role-Based Access: A user is considered an admin if their UID
+ *   corresponds to a document ID in the `/admin_users` collection. This check
+ *   is used to gate all management functions.
+ * - Write-Once for Customers: Customers can only create orders. They cannot
+ *   view, list, update, or delete any orders, including their own, ensuring
+ *   data privacy and integrity after submission.
+ * - No User Enumeration: The list of administrators in `/admin_users` is not
+ *   publicly readable and can only be accessed by other authenticated admins.
+ *
+ * Denormalization for Authorization:
+ * This ruleset uses the existence of a document in `/admin_users/{userId}` as the
+ * sole source of truth for determining if a user is an administrator. This avoids
+ * complex lookups and provides a fast, secure, and easily auditable method for
+ * role-based access control.
+ *
+ * Structural Segregation:
+ * The data is cleanly segregated into separate top-level collections based on its
+ * function and access level (public menu, semi-public orders, private admins),
+ * which simplifies rule logic and improves query performance.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the authenticated user's UID is listed in the admin_users collection.
+     * This is the primary mechanism for role-based access control.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admin_users/$(request.auth.uid));
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Rules for the collection of administrator user records.
+     * @path /admin_users/{adminUserId}
+     * @allow (get) An admin can read another admin's user document.
+     * @deny (get) An anonymous or non-admin user cannot read admin documents.
+     * @principle Restricts access to privileged user data to other privileged users, preventing enumeration.
+     */
+    match /admin_users/{adminUserId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == adminUserId;
+      allow update: if isAdmin() && resource != null && request.resource.data.id == resource.data.id;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for the public-facing menu of juices and milkshakes.
+     * @path /menu_items/{menuItemId}
+     * @allow (get, list) Any user, including anonymous ones, can read the menu.
+     * @deny (create, update) A non-admin user cannot modify the menu.
+     * @principle Implements a "Public Read with Admin-Only Writes" pattern.
+     */
+    match /menu_items/{menuItemId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for customer orders. Allows anyone to create an order,
+     * but only admins can read or manage them afterward.
+     * @path /orders/{orderId}
+     * @allow (create) An anonymous customer can create a new order.
+     * @deny (get, list, update) A customer cannot read, list, or modify any orders after creation.
+     * @principle Enforces a "write-once" pattern for public users and full control for admins.
+     */
+    match /orders/{orderId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if true;
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+  }
+}

@@ -194,7 +194,7 @@ export default function AdminMenuPage() {
         name: values.name,
         price: values.price,
         category: values.category,
-        imageUrl: editingItem?.imageUrl || 'https://placehold.co/400x400/FF7043/FFFFFF?text=Image',
+        imageUrl: editingItem?.imageUrl || '',
       };
 
       if (editingItem) {

@@ -3,17 +3,17 @@
 import Image from 'next/image';
 import {
   Card,
-  CardContent,
+  CardHeader,
   CardDescription,
   CardFooter,
-  CardHeader,
   CardTitle,
+  CardContent,
 } from '@/components/ui/card';
 import { Button } from './ui/button';
 import { useCart } from '@/context/CartProvider';
 import type { MenuItemType } from '@/lib/types';
 import QuantitySelector from './QuantitySelector';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, ImageOff } from 'lucide-react';
 
 interface MenuItemCardProps {
   item: MenuItemType;
@@ -31,13 +31,19 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
   return (
     <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
       <CardHeader className="p-0">
-        <div className="relative aspect-[3/2] w-full">
-          <Image
-            src={item.imageUrl}
-            alt={item.name}
-            fill
-            className="object-cover"
-          />
+        <div className="relative aspect-square w-full bg-secondary">
+          {item.imageUrl ? (
+            <Image
+              src={item.imageUrl}
+              alt={item.name}
+              fill
+              className="object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center">
+              <ImageOff className="h-10 w-10 text-muted-foreground" />
+            </div>
+          )}
         </div>
         <div className="p-2 pb-1 md:p-4 md:pb-2">
           <CardTitle className="font-headline text-sm md:text-base">{item.name}</CardTitle>

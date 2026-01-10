@@ -21,18 +21,13 @@ import { Skeleton } from './ui/skeleton';
 export default function Menu() {
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [categories, setCategories] = useState<CategoryType[]>([
-    { name: 'Juices', order: 1 },
-    { name: 'Milkshakes', order: 2 },
-    { name: 'Combos', order: 3 },
-  ]);
+  const [categories, setCategories] = useState<CategoryType[]>([]);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "menuItems"), (snapshot) => {
       const items: MenuItemType[] = [];
       const uniqueCategories = new Map<string, CategoryType>();
-      categories.forEach(cat => uniqueCategories.set(cat.name, cat));
-
+      
       snapshot.forEach((doc) => {
         const item = { id: doc.id, ...(doc.data() as any) };
         items.push(item);
@@ -41,8 +36,37 @@ export default function Menu() {
           uniqueCategories.set(item.category, { name: item.category, order: (uniqueCategories.size + 1) * 10 });
         }
       });
+
+      // Update categories from Firestore data, preserving existing order if available
+      setCategories(prevCategories => {
+        const categoryMap = new Map<string, CategoryType>(prevCategories.map(c => [c.name, c]));
+        uniqueCategories.forEach((cat, name) => {
+          if (!categoryMap.has(name)) {
+            categoryMap.set(name, cat);
+          }
+        });
+        // A real implementation might fetch categories from its own collection
+        // For now, we dynamically build and sort
+        const dbCategories = items.map(i => i.category);
+        const allCategories = new Map<string, CategoryType>();
+
+        items.forEach(item => {
+          if(!allCategories.has(item.category)) {
+            // This is a bit of a hack. In a real app, categories and their order
+            // should be stored in their own collection in Firestore.
+            // We are trying to find a pre-defined order, or assigning a high number
+            const existingCat = Array.from(categoryMap.values()).find(c => c.name === item.category);
+            allCategories.set(item.category, {
+              name: item.category,
+              order: existingCat ? existingCat.order : 99,
+            });
+          }
+        });
+
+        return Array.from(allCategories.values()).sort((a,b) => a.order - b.order);
+      });
+      
       setMenuData(items);
-      setCategories(Array.from(uniqueCategories.values()).sort((a,b) => a.order - b.order));
       setLoading(false);
     });
 

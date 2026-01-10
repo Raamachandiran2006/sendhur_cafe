@@ -68,11 +68,7 @@ export default function AdminMenuPage() {
   const [menuItems, setMenuItems] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [categories, setCategories] = useState<CategoryType[]>([
-    { name: 'Juices', order: 1 },
-    { name: 'Milkshakes', order: 2 },
-    { name: 'Combos', order: 3 },
-  ]);
+  const [categories, setCategories] = useState<CategoryType[]>([]);
   const [isAddCategoryDialogOpen, setIsAddCategoryDialogOpen] = useState(false);
   const [newCategory, setNewCategory] = useState('');
   const [newCategoryOrder, setNewCategoryOrder] = useState<number | ''>('');
@@ -101,8 +97,7 @@ export default function AdminMenuPage() {
       (querySnapshot) => {
         const items: MenuItemType[] = [];
         const uniqueCategories = new Map<string, CategoryType>();
-        categories.forEach(cat => uniqueCategories.set(cat.name, cat));
-
+        
         querySnapshot.forEach((doc) => {
           const item = { id: doc.id, ...(doc.data() as Omit<MenuItemType, 'id'>) };
           items.push(item);
@@ -112,7 +107,18 @@ export default function AdminMenuPage() {
           }
         });
         setMenuItems(items);
-        setCategories(Array.from(uniqueCategories.values()).sort((a, b) => a.order - b.order));
+        
+        // If there are categories in state, merge with new ones, otherwise set them
+        setCategories(prevCategories => {
+            const existingCategories = new Map<string, CategoryType>(prevCategories.map(c => [c.name, c]));
+            uniqueCategories.forEach((cat, name) => {
+                if (!existingCategories.has(name)) {
+                    existingCategories.set(name, cat);
+                }
+            });
+            return Array.from(existingCategories.values()).sort((a, b) => a.order - b.order);
+        });
+
         setLoading(false);
       },
       (error) => {

@@ -32,8 +32,6 @@ import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function AdminSendhurPage() {
   const [orders, setOrders] = useState<OrderType[]>([]);
@@ -56,11 +54,6 @@ export default function AdminSendhurPage() {
       },
       (error: FirestoreError) => {
         console.error('Error fetching orders: ', error);
-        const contextualError = new FirestorePermissionError({
-            operation: 'list',
-            path: 'orders',
-        });
-        errorEmitter.emit('permission-error', contextualError);
         toast({
           variant: 'destructive',
           title: 'Error',
@@ -90,14 +83,6 @@ export default function AdminSendhurPage() {
       });
     } catch (error) {
       console.error('Error updating status: ', error);
-      if (error instanceof Error && error.message.includes('permission-denied')) {
-        const contextualError = new FirestorePermissionError({
-            operation: 'update',
-            path: orderRef.path,
-            requestResourceData: { status: newStatus },
-        });
-        errorEmitter.emit('permission-error', contextualError);
-      }
       toast({
         variant: 'destructive',
         title: 'Error',

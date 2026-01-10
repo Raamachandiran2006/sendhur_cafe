@@ -9,8 +9,6 @@ import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import menuImages from '@/lib/menu-images.json';
 import { useFirestore } from '@/firebase';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 import {
   Card,
@@ -129,11 +127,7 @@ export default function AdminMenuPage() {
         setLoading(false);
       },
       (error: FirestoreError) => {
-        const contextualError = new FirestorePermissionError({
-            operation: 'list',
-            path: 'menu_items',
-        });
-        errorEmitter.emit('permission-error', contextualError);
+        console.error("Error fetching menu items:", error);
         toast({
           variant: 'destructive',
           title: 'Error fetching menu',
@@ -155,11 +149,7 @@ export default function AdminMenuPage() {
         setLoading(false);
       },
       (error: FirestoreError) => {
-        const contextualError = new FirestorePermissionError({
-            operation: 'list',
-            path: 'categories',
-        });
-        errorEmitter.emit('permission-error', contextualError);
+        console.error("Error fetching categories:", error);
         toast({
           variant: 'destructive',
           title: 'Error fetching categories',
@@ -208,13 +198,7 @@ export default function AdminMenuPage() {
             description: 'The menu item has been successfully deleted.',
         });
     } catch (error) {
-        if (error instanceof Error && error.message.includes('permission-denied')) {
-            const contextualError = new FirestorePermissionError({
-                operation: 'delete',
-                path: itemRef.path,
-            });
-            errorEmitter.emit('permission-error', contextualError);
-        }
+        console.error("Error deleting item: ", error);
         toast({
             variant: 'destructive',
             title: 'Uh oh! Something went wrong.',
@@ -253,16 +237,7 @@ export default function AdminMenuPage() {
       setIsItemDialogOpen(false);
       setEditingItem(null);
     } catch (error) {
-        const operation = editingItem ? 'update' : 'create';
-        const path = editingItem ? `menu_items/${editingItem.id}` : 'menu_items';
-        if (error instanceof Error && error.message.includes('permission-denied')) {
-            const contextualError = new FirestorePermissionError({
-                operation,
-                path,
-                requestResourceData: values,
-            });
-            errorEmitter.emit('permission-error', contextualError);
-        }
+        console.error("Error submitting menu item: ", error);
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
@@ -288,14 +263,7 @@ export default function AdminMenuPage() {
                 description: `"${newCategory}" has been added.`,
             });
         } catch (error) {
-            if (error instanceof Error && error.message.includes('permission-denied')) {
-                const contextualError = new FirestorePermissionError({
-                    operation: 'create',
-                    path: 'categories',
-                    requestResourceData: newCatData,
-                });
-                errorEmitter.emit('permission-error', contextualError);
-            }
+            console.error("Error adding category: ", error);
             toast({
                 variant: 'destructive',
                 title: 'Failed to add category',

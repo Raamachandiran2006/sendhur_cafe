@@ -23,11 +23,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useCart } from '@/context/CartProvider';
-import { placeOrder } from '@/app/actions';
+import { placeOrder, getCharges } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import OrderConfirmation from './OrderConfirmation';
+import type { ChargesType } from '@/lib/types';
+import { Separator } from './ui/separator';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -51,6 +53,7 @@ export default function CheckoutDialog({
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [charges, setCharges] = useState<ChargesType>({ parcelCharge: 0, deliveryCharge: 0 });
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(formSchema),
@@ -61,6 +64,18 @@ export default function CheckoutDialog({
       landmark: '',
     },
   });
+
+  useEffect(() => {
+    if (open) {
+      const fetchCharges = async () => {
+        const fetchedCharges = await getCharges();
+        setCharges(fetchedCharges);
+      };
+      fetchCharges();
+    }
+  }, [open]);
+
+  const totalAmount = totalPrice + charges.parcelCharge + charges.deliveryCharge;
 
   const onSubmit = async (values: CheckoutFormValues) => {
     setIsSubmitting(true);
@@ -92,84 +107,105 @@ export default function CheckoutDialog({
 
   return (
     <>
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Checkout</DialogTitle>
-          <DialogDescription>
-            Enter your details to complete the order.
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="John Doe" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mobile Number</FormLabel>
-                  <FormControl>
-                    <Input placeholder="9876543210" type="tel" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="address"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Delivery Address</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="123 Main St, Anytown, USA"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="landmark"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Landmark (Optional)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Near the park" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <DialogFooter>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Checkout</DialogTitle>
+            <DialogDescription>
+              Enter your details and confirm your order.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-4">
+            <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Items Total</span>
+                <span>Rs.{totalPrice.toFixed(2)}</span>
+            </div>
+             <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Parcel Charge</span>
+                <span>Rs.{charges.parcelCharge.toFixed(2)}</span>
+            </div>
+             <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Delivery Charge</span>
+                <span>Rs.{charges.deliveryCharge.toFixed(2)}</span>
+            </div>
+            <Separator />
+             <div className="flex justify-between font-bold text-base">
+                <span>Grand Total</span>
+                <span>Rs.{totalAmount.toFixed(2)}</span>
+            </div>
+          </div>
+          <Separator />
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="John Doe" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
-                Place Order (Rs.{totalPrice.toFixed(2)})
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
-    <OrderConfirmation open={showConfirmation} onOpenChange={setShowConfirmation} />
+              />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mobile Number</FormLabel>
+                    <FormControl>
+                      <Input placeholder="9876543210" type="tel" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Delivery Address</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="123 Main St, Anytown, USA"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="landmark"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Landmark (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Near the park" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  Place Order (Rs.{totalAmount.toFixed(2)})
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      <OrderConfirmation open={showConfirmation} onOpenChange={setShowConfirmation} />
     </>
   );
 }

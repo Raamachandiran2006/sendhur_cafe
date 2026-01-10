@@ -14,7 +14,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { ClipboardList, LayoutGrid, ShoppingBag } from 'lucide-react';
+import { ClipboardList, LayoutGrid, ShoppingBag, Settings } from 'lucide-react';
 import { Button } from './ui/button';
 
 export default function AdminSidebar({
@@ -62,6 +62,18 @@ export default function AdminSidebar({
                 <Link href="/adminsendhur/menu">
                   <LayoutGrid />
                   <span>Menu</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith('/adminsendhur/settings')}
+                tooltip="Settings"
+              >
+                <Link href="/adminsendhur/settings">
+                  <Settings />
+                  <span>Settings</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -1,3 +1,5 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export interface CategoryType {
   id: string;
   name: string;
@@ -12,27 +14,35 @@ export interface MenuItemType {
   imageUrl: string;
 }
 
-export interface CartItemType {
+export interface CartItemType extends MenuItemType {
+  quantity: number;
+}
+
+export interface OrderItemType {
   id: string;
   name: string;
   price: number;
   quantity: number;
-  imageUrl: string;
 }
 
 export interface OrderType {
-  createdAt: any;
+  id: string;
+  createdAt: Timestamp;
   status: 'PLACED' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED';
-  items: {
-    id: string;
-    name: string;
-    quantity: number;
-  }[];
+  items: OrderItemType[];
   customer: {
     name: string;
     phone: string;
     address: string;
     landmark?: string;
   };
+  itemsTotalPrice: number;
+  parcelCharge: number;
+  deliveryCharge: number;
   totalAmount: number;
+}
+
+export interface ChargesType {
+    parcelCharge: number;
+    deliveryCharge: number;
 }

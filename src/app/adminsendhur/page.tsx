@@ -32,10 +32,8 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 
-type OrderWithId = OrderType & { id: string };
-
 export default function AdminSendhurPage() {
-  const [orders, setOrders] = useState<OrderWithId[]>([]);
+  const [orders, setOrders] = useState<OrderType[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
@@ -44,9 +42,9 @@ export default function AdminSendhurPage() {
     const unsubscribe = onSnapshot(
       q,
       (querySnapshot) => {
-        const ordersData: OrderWithId[] = [];
+        const ordersData: OrderType[] = [];
         querySnapshot.forEach((doc) => {
-          ordersData.push({ id: doc.id, ...(doc.data() as OrderType) });
+          ordersData.push({ id: doc.id, ...(doc.data() as Omit<OrderType, 'id'>) });
         });
         setOrders(ordersData);
         setLoading(false);
@@ -152,13 +150,27 @@ export default function AdminSendhurPage() {
                         <span>
                           {item.name} x {item.quantity}
                         </span>
+                        <span>Rs.{(item.price * item.quantity).toFixed(2)}</span>
                       </li>
                     ))}
                   </ul>
+                  <Separator className="my-2" />
+                   <div className="flex justify-between text-sm">
+                        <span>Items Total</span>
+                        <span>Rs.{order.itemsTotalPrice.toFixed(2)}</span>
+                   </div>
+                   <div className="flex justify-between text-sm">
+                        <span>Parcel Charge</span>
+                        <span>Rs.{order.parcelCharge.toFixed(2)}</span>
+                   </div>
+                    <div className="flex justify-between text-sm">
+                        <span>Delivery Charge</span>
+                        <span>Rs.{order.deliveryCharge.toFixed(2)}</span>
+                   </div>
                 </div>
                 <Separator className="my-4" />
                 <div className="text-right font-bold text-lg">
-                  <p>Total: Rs.{order.totalAmount.toFixed(2)}</p>
+                  <p>Grand Total: Rs.{order.totalAmount.toFixed(2)}</p>
                 </div>
               </CardContent>
               <CardFooter className="flex-col items-stretch gap-4">

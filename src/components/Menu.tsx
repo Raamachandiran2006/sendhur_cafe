@@ -23,46 +23,33 @@ export default function Menu() {
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategoryType[]>([]);
-  const [showInstallButton, setShowInstallButton] = useState(false);
-  const deferredPrompt = useRef<Event | null>(null);
+  const deferredPrompt = useRef<any>(null);
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       deferredPrompt.current = e;
-      setShowInstallButton(true);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    const handleAppInstalled = () => {
-      setShowInstallButton(false);
-      deferredPrompt.current = null;
-    };
-
-    window.addEventListener('appinstalled', handleAppInstalled);
-
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, []);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt.current) return;
     
-    const promptEvent = deferredPrompt.current as any;
-    promptEvent.prompt();
+    deferredPrompt.current.prompt();
     
-    const { outcome } = await promptEvent.userChoice;
+    const { outcome } = await deferredPrompt.current.userChoice;
     if (outcome === 'accepted') {
       console.log('User accepted the install prompt');
     } else {
       console.log('User dismissed the install prompt');
     }
-    // The prompt can only be used once.
     deferredPrompt.current = null;
-    setShowInstallButton(false);
   };
 
 
@@ -130,14 +117,12 @@ export default function Menu() {
       </div>
       <Separator />
 
-      {showInstallButton && (
-        <div className="py-2">
-            <Button onClick={handleInstallClick} className="w-full" variant="outline">
-                <Download className="mr-2 h-4 w-4" />
-                Install Now
-            </Button>
-        </div>
-      )}
+      <div className="py-2">
+          <Button onClick={handleInstallClick} className="w-full" variant="outline">
+              <Download className="mr-2 h-4 w-4" />
+              Install Now
+          </Button>
+      </div>
 
       <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden h-28 sm:h-32 md:h-36 flex items-center">
         <div className="absolute inset-0 z-0">

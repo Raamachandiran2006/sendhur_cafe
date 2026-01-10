@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   collection,
   onSnapshot,
@@ -27,13 +27,23 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Loader2 } from 'lucide-react';
+import { Loader2, BellRing } from 'lucide-react';
 
 export default function AdminSendhurPage() {
   const [orders, setOrders] = useState<OrderType[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const db = useFirestore();
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isRinging, setIsRinging] = useState(false);
+
+  useEffect(() => {
+    // Initialize Audio on the client side
+    if (typeof window !== 'undefined') {
+      audioRef.current = new Audio('/ringtone.mp3');
+      audioRef.current.loop = true;
+    }
+  }, []);
 
   useEffect(() => {
     if (!db) return;
@@ -46,9 +56,23 @@ export default function AdminSendhurPage() {
       q,
       (querySnapshot) => {
         const ordersData: OrderType[] = [];
+        let hasUnseenOrder = false;
         querySnapshot.forEach((doc) => {
-          ordersData.push({ id: doc.id, ...(doc.data() as Omit<OrderType, 'id'>) });
+          const order = { id: doc.id, ...(doc.data() as Omit<OrderType, 'id'>) };
+          ordersData.push(order);
+          if (order.status === 'PLACED' && !order.isSeen) {
+            hasUnseenOrder = true;
+          }
         });
+
+        if (hasUnseenOrder && audioRef.current) {
+          audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+          setIsRinging(true);
+        } else if (!hasUnseenOrder && audioRef.current && isRinging) {
+          audioRef.current.pause();
+          setIsRinging(false);
+        }
+
         setOrders(ordersData);
         setLoading(false);
       },
@@ -64,7 +88,31 @@ export default function AdminSendhurPage() {
     );
 
     return () => unsubscribe();
-  }, [toast, db]);
+  }, [toast, db, isRinging]);
+
+  const stopRingtone = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    setIsRinging(false);
+  };
+  
+  const handleMarkAsSeen = async (orderId: string) => {
+    if (!db) return;
+    const orderRef = doc(db, 'orders', orderId);
+    try {
+      await updateDoc(orderRef, { isSeen: true });
+      stopRingtone();
+    } catch (error) {
+      console.error('Error marking order as seen: ', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not update order.',
+      });
+    }
+  };
 
   const handleStatusChange = async (
     orderId: string,
@@ -117,6 +165,16 @@ export default function AdminSendhurPage() {
   }
 
   const renderActionButtons = (order: OrderType) => {
+    const isNewUnseen = order.status === 'PLACED' && !order.isSeen;
+
+    if (isNewUnseen) {
+        return (
+            <Button className="w-full" onClick={() => handleMarkAsSeen(order.id)}>
+                <BellRing className="mr-2" /> Mark as Seen
+            </Button>
+        );
+    }
+    
     switch (order.status) {
       case 'PLACED':
         return (
@@ -161,7 +219,7 @@ export default function AdminSendhurPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {orders.map((order) => (
-            <Card key={order.id} className={cn("flex flex-col border-2", getCardBorderClass(order.status))}>
+            <Card key={order.id} className={cn("flex flex-col border-2", getCardBorderClass(order.status), (order.status === 'PLACED' && !order.isSeen) && 'animate-pulse border-primary')}>
               <CardHeader>
                 <CardTitle className="flex justify-between items-start">
                   <span>Order #{order.numericId}</span>

@@ -73,6 +73,7 @@ export async function placeOrder(
         numericId: newOrderNumber,
         createdAt: Timestamp.now(), // Use Timestamp.now() for server-side consistency
         status: 'PLACED',
+        isSeen: false, // New orders are not seen
         items: cartItems.map(({ id, name, price, quantity }) => ({ id, name, price, quantity })),
         customer: validation.data,
         itemsTotalPrice,

@@ -43,6 +43,7 @@ export interface OrderType {
   parcelCharge: number;
   deliveryCharge: number;
   totalAmount: number;
+  isSeen?: boolean;
 }
 
 export interface ChargesType {

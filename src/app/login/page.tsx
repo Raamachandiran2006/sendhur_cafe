@@ -6,7 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { useAuth } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { useAuth, useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import {
   Card,
@@ -38,6 +39,7 @@ type LoginFormValues = z.infer<typeof formSchema>;
 export default function LoginPage() {
   const { toast } = useToast();
   const auth = useAuth();
+  const db = useFirestore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,7 +57,18 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       if (isSignUp) {
-        await createUserWithEmailAndPassword(auth, values.email, values.password);
+        const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+        const user = userCredential.user;
+
+        // Create a document in admin_users collection
+        if (user && db) {
+            const adminUserRef = doc(db, 'admin_users', user.uid);
+            await setDoc(adminUserRef, {
+                id: user.uid,
+                username: user.email,
+            });
+        }
+        
         toast({
           title: 'Account Created',
           description: 'You have been successfully logged in.',

@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
-import { Instagram, MapPin, Phone } from 'lucide-react';
+import { Instagram, MapPin, Phone, Download } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import {
   Carousel,
@@ -18,11 +18,45 @@ import {
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
 
+interface BeforeInstallPromptEvent extends Event {
+  readonly platforms: string[];
+  readonly userChoice: Promise<{
+    outcome: 'accepted' | 'dismissed';
+    platform: string;
+  }>;
+  prompt(): Promise<void>;
+}
+
+
 export default function Menu() {
   const db = useFirestore();
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategoryType[]>([]);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
+
 
   useEffect(() => {
     if (!db) return;
@@ -72,6 +106,12 @@ export default function Menu() {
           </h1>
         </div>
         <div className="flex items-center gap-2">
+          {installPrompt && (
+            <Button variant="outline" size="icon" onClick={handleInstallClick}>
+              <Download className="h-5 w-5" />
+              <span className="sr-only">Install App</span>
+            </Button>
+          )}
           <a href="tel:+919363338636">
             <Button variant="outline" size="icon">
               <Phone className="h-5 w-5" />

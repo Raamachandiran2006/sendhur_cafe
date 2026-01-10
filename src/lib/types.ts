@@ -29,6 +29,7 @@ export type OrderStatus = 'PLACED' | 'CONFIRMED' | 'OUT_FOR_DELIVERY' | 'DELIVER
 
 export interface OrderType {
   id: string;
+  numericId: number;
   createdAt: Timestamp;
   status: OrderStatus;
   items: OrderItemType[];

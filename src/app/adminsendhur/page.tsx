@@ -70,10 +70,7 @@ export default function AdminSendhurPage() {
       await updateDoc(orderRef, { status: newStatus });
       toast({
         title: 'Order Status Updated',
-        description: `Order #${orderId.substring(
-          0,
-          6
-        )} is now ${newStatus}.`,
+        description: `Order #${orderId} is now ${newStatus}.`,
       });
     } catch (error) {
       console.error('Error updating status: ', error);
@@ -159,7 +156,7 @@ export default function AdminSendhurPage() {
             <Card key={order.id} className={cn("flex flex-col border-2", getCardBorderClass(order.status))}>
               <CardHeader>
                 <CardTitle className="flex justify-between items-start">
-                  <span>Order #{order.id.substring(0, 6)}...</span>
+                  <span>Order #{order.numericId}</span>
                   <Badge
                     variant={getStatusBadgeVariant(order.status)}
                   >

@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { getFirestore, addDoc, serverTimestamp, getDoc, doc, collection } from 'firebase/firestore';
+import { getFirestore, addDoc, serverTimestamp, getDoc, doc, collection, runTransaction, Timestamp } from 'firebase/firestore';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
 import type { CartItemType, OrderType, ChargesType } from '@/lib/types';
@@ -42,58 +42,62 @@ export async function placeOrder(
   }
   
   const db = getDb();
-
-  let parcelCharge = 0;
-  let deliveryCharge = 0;
-
+  
   try {
-    const chargesRef = doc(db, 'settings', 'charges');
-    const chargesSnap = await getDoc(chargesRef);
-    if (chargesSnap.exists()) {
-      const chargesData = chargesSnap.data() as ChargesType;
-      parcelCharge = chargesData.parcelCharge || 0;
-      deliveryCharge = chargesData.deliveryCharge || 0;
-    }
+    const newOrderId = await runTransaction(db, async (transaction) => {
+      // 1. Get charges and counter in one transaction read
+      const chargesRef = doc(db, 'settings', 'charges');
+      const counterRef = doc(db, 'settings', 'orderCounter');
+      
+      const [chargesSnap, counterSnap] = await Promise.all([
+        transaction.get(chargesRef),
+        transaction.get(counterRef)
+      ]);
+
+      // --- Handle Charges ---
+      let parcelCharge = 0;
+      let deliveryCharge = 0;
+      if (chargesSnap.exists()) {
+        const chargesData = chargesSnap.data() as ChargesType;
+        parcelCharge = chargesData.parcelCharge || 0;
+        deliveryCharge = chargesData.deliveryCharge || 0;
+      }
+      const totalAmount = itemsTotalPrice + parcelCharge + deliveryCharge;
+
+      // --- Handle Counter ---
+      const lastOrderNumber = counterSnap.exists() ? counterSnap.data().lastOrderNumber : 0;
+      const newOrderNumber = lastOrderNumber + 1;
+      
+      // --- Create Order ---
+      const order: Omit<OrderType, 'id'> = {
+        numericId: newOrderNumber,
+        createdAt: Timestamp.now(), // Use Timestamp.now() for server-side consistency
+        status: 'PLACED',
+        items: cartItems.map(({ id, name, price, quantity }) => ({ id, name, price, quantity })),
+        customer: validation.data,
+        itemsTotalPrice,
+        parcelCharge,
+        deliveryCharge,
+        totalAmount,
+      };
+
+      // 3. Set the new order document with the new ID
+      const newOrderRef = doc(db, 'orders', String(newOrderNumber));
+      transaction.set(newOrderRef, order);
+      
+      // 4. Update the counter
+      transaction.set(counterRef, { lastOrderNumber: newOrderNumber }, { merge: true });
+      
+      return String(newOrderNumber);
+    });
+
+    return { success: true, orderId: newOrderId };
+
   } catch (e) {
-    console.error('Could not fetch charges, proceeding without them.', e);
-  }
-
-  const totalAmount = itemsTotalPrice + parcelCharge + deliveryCharge;
-
-  const order: Omit<OrderType, 'id'> = {
-    createdAt: serverTimestamp(),
-    status: 'PLACED',
-    items: cartItems.map(({ id, name, price, quantity }) => ({ id, name, price, quantity })),
-    customer: validation.data,
-    itemsTotalPrice,
-    parcelCharge,
-    deliveryCharge,
-    totalAmount,
-  };
-
-  try {
-    const docRef = await addDoc(collection(db, 'orders'), order);
-    return { success: true, orderId: docRef.id };
-  } catch (e) {
-    console.error('Error adding document: ', e);
+    console.error('Error placing order in transaction: ', e);
     if (e instanceof Error) {
         return { success: false, error: `Could not place order: ${e.message}` };
     }
     return { success: false, error: 'An unknown error occurred while placing the order.' };
   }
-}
-
-export async function getCharges(): Promise<ChargesType> {
-    const db = getDb();
-    try {
-        const chargesRef = doc(db, 'settings', 'charges');
-        const docSnap = await getDoc(chargesRef);
-        if (docSnap.exists()) {
-            return docSnap.data() as ChargesType;
-        }
-    } catch (error) {
-        console.error("Error fetching charges: ", error);
-    }
-    // Return default values if document doesn't exist or on error
-    return { parcelCharge: 0, deliveryCharge: 0 };
 }

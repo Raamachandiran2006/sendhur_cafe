@@ -23,13 +23,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useCart } from '@/context/CartProvider';
-import { placeOrder, getCharges } from '@/app/actions';
+import { placeOrder } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import OrderConfirmation from './OrderConfirmation';
 import type { ChargesType } from '@/lib/types';
 import { Separator } from './ui/separator';
+import { doc, getDoc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -51,6 +53,7 @@ export default function CheckoutDialog({
 }: CheckoutDialogProps) {
   const { cartItems, totalPrice, clearCart } = useCart();
   const { toast } = useToast();
+  const db = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [charges, setCharges] = useState<ChargesType>({ parcelCharge: 0, deliveryCharge: 0 });
@@ -68,11 +71,14 @@ export default function CheckoutDialog({
 
   useEffect(() => {
     async function fetchCharges() {
-      if (open) {
+      if (open && db) {
         setIsFetchingCharges(true);
         try {
-            const fetchedCharges = await getCharges();
-            setCharges(fetchedCharges);
+            const chargesRef = doc(db, 'settings', 'charges');
+            const docSnap = await getDoc(chargesRef);
+            if (docSnap.exists()) {
+                setCharges(docSnap.data() as ChargesType);
+            }
         } catch (error) {
             console.error("Failed to fetch charges:", error);
             toast({
@@ -86,9 +92,9 @@ export default function CheckoutDialog({
       }
     }
     fetchCharges();
-  }, [open, toast]);
+  }, [open, db, toast]);
 
-  const totalAmount = totalPrice + charges.parcelCharge + charges.deliveryCharge;
+  const totalAmount = totalPrice + (charges?.parcelCharge ?? 0) + (charges?.deliveryCharge ?? 0);
 
   const onSubmit = async (values: CheckoutFormValues) => {
     setIsSubmitting(true);
@@ -150,11 +156,11 @@ export default function CheckoutDialog({
               </div>
               <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Parcel Charge</span>
-                  <span>Rs.{charges.parcelCharge.toFixed(2)}</span>
+                  <span>Rs.{(charges?.parcelCharge ?? 0).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Delivery Charge</span>
-                  <span>Rs.{charges.deliveryCharge.toFixed(2)}</span>
+                  <span>Rs.{(charges?.deliveryCharge ?? 0).toFixed(2)}</span>
               </div>
               <Separator />
               <div className="flex justify-between font-bold text-base">

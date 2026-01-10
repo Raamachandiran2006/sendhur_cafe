@@ -4,11 +4,13 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query, FirestoreError } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import menuImages from '@/lib/menu-images.json';
 import { useFirestore } from '@/firebase';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 import {
   Card,
@@ -124,10 +126,15 @@ export default function AdminMenuPage() {
           items.push(item);
         });
         setMenuItems(items);
-        if(!loading) setLoading(false);
+        setLoading(false);
       },
-      (error) => {
+      (error: FirestoreError) => {
         console.error('Error fetching menu items: ', error);
+        const contextualError = new FirestorePermissionError({
+            operation: 'list',
+            path: 'menuItems',
+        });
+        errorEmitter.emit('permission-error', contextualError);
         toast({
           variant: 'destructive',
           title: 'Error fetching menu',
@@ -148,8 +155,13 @@ export default function AdminMenuPage() {
         setCategories(cats);
         setLoading(false);
       },
-      (error) => {
+      (error: FirestoreError) => {
         console.error('Error fetching categories: ', error);
+        const contextualError = new FirestorePermissionError({
+            operation: 'list',
+            path: 'categories',
+        });
+        errorEmitter.emit('permission-error', contextualError);
         toast({
           variant: 'destructive',
           title: 'Error fetching categories',
@@ -163,7 +175,7 @@ export default function AdminMenuPage() {
       itemsUnsubscribe();
       categoriesUnsubscribe();
     };
-  }, [db, toast, loading]);
+  }, [db, toast]);
 
   useEffect(() => {
     if (editingItem) {
@@ -190,13 +202,21 @@ export default function AdminMenuPage() {
 
   const handleDeleteItem = async (itemId: string) => {
     if (!db) return;
+    const itemRef = doc(db, 'menuItems', itemId);
     try {
-        await deleteDoc(doc(db, 'menuItems', itemId));
+        await deleteDoc(itemRef);
         toast({
             title: 'Item Deleted',
             description: 'The menu item has been successfully deleted.',
         });
     } catch (error) {
+        if (error instanceof Error && error.message.includes('permission-denied')) {
+            const contextualError = new FirestorePermissionError({
+                operation: 'delete',
+                path: itemRef.path,
+            });
+            errorEmitter.emit('permission-error', contextualError);
+        }
         toast({
             variant: 'destructive',
             title: 'Uh oh! Something went wrong.',
@@ -235,6 +255,16 @@ export default function AdminMenuPage() {
       setIsItemDialogOpen(false);
       setEditingItem(null);
     } catch (error) {
+        const operation = editingItem ? 'update' : 'create';
+        const path = editingItem ? `menuItems/${editingItem.id}` : 'menuItems';
+        if (error instanceof Error && error.message.includes('permission-denied')) {
+            const contextualError = new FirestorePermissionError({
+                operation,
+                path,
+                requestResourceData: values,
+            });
+            errorEmitter.emit('permission-error', contextualError);
+        }
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
@@ -251,15 +281,23 @@ export default function AdminMenuPage() {
   const handleAddCategory = async () => {
     if (!db) return;
     if (newCategory && newCategoryOrder !== '' && !categories.some(c => c.name === newCategory)) {
+        const newCatData: Omit<CategoryType, 'id'> = { name: newCategory, order: Number(newCategoryOrder) };
         try {
-            const newCat: Omit<CategoryType, 'id'> = { name: newCategory, order: Number(newCategoryOrder) };
-            const docRef = await addDoc(collection(db, 'categories'), newCat);
+            await addDoc(collection(db, 'categories'), newCatData);
             form.setValue('category', newCategory);
             toast({
                 title: 'Category Added',
                 description: `"${newCategory}" has been added.`,
             });
         } catch (error) {
+            if (error instanceof Error && error.message.includes('permission-denied')) {
+                const contextualError = new FirestorePermissionError({
+                    operation: 'create',
+                    path: 'categories',
+                    requestResourceData: newCatData,
+                });
+                errorEmitter.emit('permission-error', contextualError);
+            }
             toast({
                 variant: 'destructive',
                 title: 'Failed to add category',

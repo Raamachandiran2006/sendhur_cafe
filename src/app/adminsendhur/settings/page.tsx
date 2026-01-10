@@ -7,6 +7,8 @@ import * as z from 'zod';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 import {
   Card,
   CardContent,
@@ -72,6 +74,13 @@ export default function AdminSettingsPage() {
           });
         }
       } catch (error) {
+        if (error instanceof Error && error.message.includes('permission-denied')) {
+            const contextualError = new FirestorePermissionError({
+                operation: 'get',
+                path: 'settings/charges',
+            });
+            errorEmitter.emit('permission-error', contextualError);
+        }
         toast({
           variant: 'destructive',
           title: 'Error fetching settings',
@@ -95,6 +104,14 @@ export default function AdminSettingsPage() {
         description: 'Your settings have been updated successfully.',
       });
     } catch (error) {
+        if (error instanceof Error && error.message.includes('permission-denied')) {
+            const contextualError = new FirestorePermissionError({
+                operation: 'update',
+                path: 'settings/charges',
+                requestResourceData: values,
+            });
+            errorEmitter.emit('permission-error', contextualError);
+        }
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',

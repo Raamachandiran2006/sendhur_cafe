@@ -3,7 +3,7 @@ import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
-import { MapPin } from 'lucide-react';
+import { Instagram, MapPin, Phone } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -23,9 +23,25 @@ export default function Menu() {
     <section className="container pt-0">
       <div className="flex items-center text-left py-2">
         <Image src="/logo.png" alt="Sendhur Juice and Snacks Logo" width={80} height={80} className="mr-4" />
-        <h1 className="text-lg font-bold tracking-tight sm:text-xl md:text-2xl font-headline">
-            Sendhur Juice and Snacks
-        </h1>
+        <div className="flex-grow">
+          <h1 className="text-lg font-bold tracking-tight sm:text-xl md:text-2xl font-headline">
+              Sendhur Juice and Snacks
+          </h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <a href="tel:+919363338636">
+            <Button variant="outline" size="icon">
+              <Phone className="h-5 w-5" />
+              <span className="sr-only">Call</span>
+            </Button>
+          </a>
+          <a href="https://www.instagram.com/sendhur_juice_and_snacks/" target="_blank" rel="noopener noreferrer">
+            <Button variant="outline" size="icon">
+              <Instagram className="h-5 w-5" />
+              <span className="sr-only">Instagram</span>
+            </Button>
+          </a>
+        </div>
       </div>
       <Separator />
 

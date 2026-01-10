@@ -44,15 +44,15 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
             />
           )}
         </div>
-        <div className="p-4 pb-2 md:p-6 md:pb-2">
-          <CardTitle className="font-headline text-base md:text-xl">{item.name}</CardTitle>
-          <CardDescription className="text-primary font-bold text-md md:text-lg">
+        <div className="p-2 pb-1 md:p-4 md:pb-2">
+          <CardTitle className="font-headline text-sm md:text-base">{item.name}</CardTitle>
+          <CardDescription className="text-primary font-bold text-sm md:text-base">
             ₹{item.price.toFixed(2)}
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex-grow p-4 pt-0 md:p-6 md:pt-0" />
-      <CardFooter className="p-4 pt-0 md:p-6 md:pt-0">
+      <CardContent className="flex-grow p-2 pt-0 md:p-4 md:pt-0" />
+      <CardFooter className="p-2 pt-0 md:p-4 md:pt-0">
         {cartItem ? (
           <div className="w-full">
              <div className="flex justify-center">
@@ -69,7 +69,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
             aria-label={`Add ${item.name} to cart`}
             size="sm"
           >
-            <PlusCircle className="mr-2 h-4 w-4" /> Add to Cart
+            <PlusCircle className="mr-2 h-4 w-4" /> Add
           </Button>
         )}
       </CardFooter>

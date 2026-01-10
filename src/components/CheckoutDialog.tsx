@@ -54,6 +54,7 @@ export default function CheckoutDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [charges, setCharges] = useState<ChargesType>({ parcelCharge: 0, deliveryCharge: 0 });
+  const [isFetchingCharges, setIsFetchingCharges] = useState(true);
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(formSchema),
@@ -66,14 +67,26 @@ export default function CheckoutDialog({
   });
 
   useEffect(() => {
-    if (open) {
-      const fetchCharges = async () => {
-        const fetchedCharges = await getCharges();
-        setCharges(fetchedCharges);
-      };
-      fetchCharges();
+    async function fetchCharges() {
+      if (open) {
+        setIsFetchingCharges(true);
+        try {
+            const fetchedCharges = await getCharges();
+            setCharges(fetchedCharges);
+        } catch (error) {
+            console.error("Failed to fetch charges:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Could not fetch delivery and parcel charges."
+            });
+        } finally {
+            setIsFetchingCharges(false);
+        }
+      }
     }
-  }, [open]);
+    fetchCharges();
+  }, [open, toast]);
 
   const totalAmount = totalPrice + charges.parcelCharge + charges.deliveryCharge;
 
@@ -104,10 +117,19 @@ export default function CheckoutDialog({
       setIsSubmitting(false);
     }
   };
+  
+  const handleDialogChange = (isOpen: boolean) => {
+    onOpenChange(isOpen);
+    if (!isOpen) {
+      form.reset();
+      setShowConfirmation(false);
+    }
+  };
+
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={handleDialogChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Checkout</DialogTitle>
@@ -115,25 +137,33 @@ export default function CheckoutDialog({
               Enter your details and confirm your order.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3 py-4">
-            <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Items Total</span>
-                <span>Rs.{totalPrice.toFixed(2)}</span>
+          
+          {isFetchingCharges ? (
+             <div className="flex items-center justify-center h-24">
+                <Loader2 className="h-6 w-6 animate-spin" />
+             </div>
+          ): (
+            <div className="space-y-3 py-4">
+              <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Items Total</span>
+                  <span>Rs.{totalPrice.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Parcel Charge</span>
+                  <span>Rs.{charges.parcelCharge.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Delivery Charge</span>
+                  <span>Rs.{charges.deliveryCharge.toFixed(2)}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between font-bold text-base">
+                  <span>Grand Total</span>
+                  <span>Rs.{totalAmount.toFixed(2)}</span>
+              </div>
             </div>
-             <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Parcel Charge</span>
-                <span>Rs.{charges.parcelCharge.toFixed(2)}</span>
-            </div>
-             <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Delivery Charge</span>
-                <span>Rs.{charges.deliveryCharge.toFixed(2)}</span>
-            </div>
-            <Separator />
-             <div className="flex justify-between font-bold text-base">
-                <span>Grand Total</span>
-                <span>Rs.{totalAmount.toFixed(2)}</span>
-            </div>
-          </div>
+          )}
+          
           <Separator />
 
           <Form {...form}>
@@ -194,10 +224,10 @@ export default function CheckoutDialog({
                 )}
               />
               <DialogFooter>
-                <Button type="submit" className="w-full" disabled={isSubmitting}>
-                  {isSubmitting && (
+                <Button type="submit" className="w-full" disabled={isSubmitting || isFetchingCharges}>
+                  {isSubmitting ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
+                  ) : null}
                   Place Order (Rs.{totalAmount.toFixed(2)})
                 </Button>
               </DialogFooter>

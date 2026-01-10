@@ -26,9 +26,9 @@ function getDb() {
 const db = getDb();
 
 const customerSchema = z.object({
-  name: z.string(),
-  phone: z.string(),
-  address: z.string(),
+  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  phone: z.string().regex(/^[0-9]{10,15}$/, { message: 'Please enter a valid phone number.' }),
+  address: z.string().min(10, { message: 'Address must be at least 10 characters.' }),
   landmark: z.string().optional(),
 });
 
@@ -42,7 +42,8 @@ export async function placeOrder(
   
   const validation = customerSchema.safeParse(customerData);
   if (!validation.success) {
-    return { success: false, error: 'Invalid customer data.' };
+    const errorMessages = validation.error.issues.map(issue => issue.message).join(' ');
+    return { success: false, error: errorMessages };
   }
 
   if (!cartItems || cartItems.length === 0) {
@@ -90,6 +91,7 @@ export async function placeOrder(
 }
 
 export async function getCharges(): Promise<ChargesType> {
+    const db = getDb();
     try {
         const chargesRef = doc(db, 'settings', 'charges');
         const docSnap = await getDoc(chargesRef);
@@ -99,5 +101,6 @@ export async function getCharges(): Promise<ChargesType> {
     } catch (error) {
         console.error("Error fetching charges: ", error);
     }
+    // Return default values if document doesn't exist or on error
     return { parcelCharge: 0, deliveryCharge: 0 };
 }

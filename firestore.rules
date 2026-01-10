@@ -101,6 +101,18 @@ service cloud.firestore {
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
     }
+    
+    /**
+     * @description Rules for the categories collection. Public can read, only admins can write.
+     * @path /categories/{categoryId}
+     */
+    match /categories/{categoryId} {
+        allow get: if true;
+        allow list: if true;
+        allow create: if isAdmin();
+        allow update: if isAdmin() && resource != null;
+        allow delete: if isAdmin() && resource != null;
+    }
 
     /**
      * @description Rules for customer orders. Allows anyone to create an order,
@@ -116,6 +128,18 @@ service cloud.firestore {
       allow create: if true;
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
+    }
+    
+    /**
+     * @description Rules for the settings collection. Only admins can read/write.
+     * @path /settings/{settingId}
+     */
+    match /settings/{settingId} {
+        allow get: if isAdmin();
+        allow list: if isAdmin();
+        allow create: if isAdmin();
+        allow update: if isAdmin() && resource != null;
+        allow delete: if isAdmin() && resource != null;
     }
   }
 }

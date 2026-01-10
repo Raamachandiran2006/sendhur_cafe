@@ -26,7 +26,7 @@ export default function Menu() {
 
   useEffect(() => {
     if (!db) return;
-    const itemsUnsubscribe = onSnapshot(collection(db, "menuItems"), (snapshot) => {
+    const itemsUnsubscribe = onSnapshot(collection(db, "menu_items"), (snapshot) => {
       const items: MenuItemType[] = [];
       snapshot.forEach((doc) => {
         const item = { id: doc.id, ...(doc.data() as any) };

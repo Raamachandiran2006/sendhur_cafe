@@ -116,7 +116,7 @@ export default function AdminMenuPage() {
 
   useEffect(() => {
     if (!db) return;
-    const itemsQuery = collection(db, 'menuItems');
+    const itemsQuery = collection(db, 'menu_items');
     const itemsUnsubscribe = onSnapshot(
       itemsQuery,
       (querySnapshot) => {
@@ -129,10 +129,9 @@ export default function AdminMenuPage() {
         setLoading(false);
       },
       (error: FirestoreError) => {
-        console.error('Error fetching menu items: ', error);
         const contextualError = new FirestorePermissionError({
             operation: 'list',
-            path: 'menuItems',
+            path: 'menu_items',
         });
         errorEmitter.emit('permission-error', contextualError);
         toast({
@@ -156,7 +155,6 @@ export default function AdminMenuPage() {
         setLoading(false);
       },
       (error: FirestoreError) => {
-        console.error('Error fetching categories: ', error);
         const contextualError = new FirestorePermissionError({
             operation: 'list',
             path: 'categories',
@@ -202,7 +200,7 @@ export default function AdminMenuPage() {
 
   const handleDeleteItem = async (itemId: string) => {
     if (!db) return;
-    const itemRef = doc(db, 'menuItems', itemId);
+    const itemRef = doc(db, 'menu_items', itemId);
     try {
         await deleteDoc(itemRef);
         toast({
@@ -238,14 +236,14 @@ export default function AdminMenuPage() {
       };
 
       if (editingItem) {
-        const itemRef = doc(db, 'menuItems', editingItem.id);
+        const itemRef = doc(db, 'menu_items', editingItem.id);
         await updateDoc(itemRef, newMenuItemData);
         toast({
             title: 'Item Updated!',
             description: `${values.name} has been updated.`,
         });
       } else {
-        await addDoc(collection(db, 'menuItems'), newMenuItemData);
+        await addDoc(collection(db, 'menu_items'), newMenuItemData);
         toast({
           title: 'Item Added!',
           description: `${values.name} has been added to the menu.`,
@@ -256,7 +254,7 @@ export default function AdminMenuPage() {
       setEditingItem(null);
     } catch (error) {
         const operation = editingItem ? 'update' : 'create';
-        const path = editingItem ? `menuItems/${editingItem.id}` : 'menuItems';
+        const path = editingItem ? `menu_items/${editingItem.id}` : 'menu_items';
         if (error instanceof Error && error.message.includes('permission-denied')) {
             const contextualError = new FirestorePermissionError({
                 operation,

@@ -1,35 +1,36 @@
 'use client';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-  } from "@/components/ui/alert-dialog"
-import { CheckCircle2 } from "lucide-react";
-  
+import Image from 'next/image';
+import { Button } from './ui/button';
+import { CheckCircle2 } from 'lucide-react';
+
 interface OrderConfirmationProps {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
-  
-export default function OrderConfirmation({ open, onOpenChange }: OrderConfirmationProps) {
-    return (
-      <AlertDialog open={open} onOpenChange={onOpenChange}>
-        <AlertDialogContent>
-          <AlertDialogHeader className="items-center text-center">
+
+export default function OrderConfirmation({
+  open,
+  onOpenChange,
+}: OrderConfirmationProps) {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background p-4 text-center">
+        <div className="flex flex-col items-center">
+            <Image
+                src="/logo.png"
+                alt="Sendhur Juice and Snacks Logo"
+                width={128}
+                height={128}
+                className="mb-6"
+            />
             <CheckCircle2 className="h-16 w-16 text-green-500 mb-4" />
-            <AlertDialogTitle className="text-2xl">Order Placed Successfully!</AlertDialogTitle>
-            <AlertDialogDescription>
-              Thank you for your order. Your fresh juice will be delivered soon. You can now close this window.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction onClick={() => onOpenChange(false)}>Continue Shopping</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    )
+            <h1 className="text-2xl font-bold mb-2">Order Placed!</h1>
+            <p className="text-muted-foreground mb-8 max-w-sm">
+                Thank you for your order. We will call you in a minute to confirm the details.
+            </p>
+            <Button onClick={() => onOpenChange(false)} size="lg">Continue Shopping</Button>
+        </div>
+    </div>
+  );
 }

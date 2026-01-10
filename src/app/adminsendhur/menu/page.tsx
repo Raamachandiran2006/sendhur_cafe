@@ -75,7 +75,7 @@ const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
   category: z.string().min(1, 'Please select a category.'),
-  image: z.any().optional(),
+  image: z.any(),
 });
 
 type MenuItemFormValues = z.infer<typeof formSchema>;
@@ -411,7 +411,7 @@ export default function AdminMenuPage() {
                        <Input type="file" accept="image/*" {...imageRef} />
                     </FormControl>
                      <FormDescription>
-                      Upload an image for the menu item (e.g., 400x400px).
+                      Upload an image for the menu item (400x400px).
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

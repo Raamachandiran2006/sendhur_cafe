@@ -104,18 +104,18 @@ export default function Menu() {
       </div>
       <Separator />
 
-      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent p-1 text-primary-foreground overflow-hidden">
+      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden">
         <div className="absolute inset-0 z-0">
-            <span className="absolute top-[10%] left-[5%] text-2xl opacity-20">🍕</span>
-            <span className="absolute top-[20%] left-[80%] text-4xl opacity-20">🍕</span>
-            <span className="absolute top-[40%] left-[40%] text-3xl opacity-20">🍕</span>
-            <span className="absolute top-[65%] left-[10%] text-4xl opacity-20">🍕</span>
-            <span className="absolute top-[75%] left-[90%] text-2xl opacity-20">🍕</span>
-            <span className="absolute top-[90%] left-[50%] text-3xl opacity-20">🍕</span>
-            <span className="absolute top-[5%] left-[95%] text-2xl opacity-20">🍕</span>
+            <span className="absolute top-[10%] left-[5%] text-lg sm:text-2xl opacity-20">🍕</span>
+            <span className="absolute top-[20%] left-[80%] text-xl sm:text-4xl opacity-20">🍕</span>
+            <span className="absolute top-[50%] left-[40%] text-lg sm:text-3xl opacity-20">🍕</span>
+            <span className="absolute top-[65%] left-[10%] text-xl sm:text-4xl opacity-20">🍕</span>
+            <span className="absolute top-[75%] left-[90%] text-lg sm:text-2xl opacity-20">🍕</span>
+            <span className="absolute top-[90%] left-[50%] text-lg sm:text-3xl opacity-20">🍕</span>
+            <span className="absolute top-[5%] left-[95%] text-lg sm:text-2xl opacity-20">🍕</span>
         </div>
-        <h2 className="relative z-10 text-2xl font-bold tracking-tight sm:text-3xl font-headline p-2 text-left">
-          Pizza, Burger &amp; Fresh Juice Home Delivery in Chinnasalem<MapPin className="inline-block ml-2 h-6 w-6" />
+        <h2 className="relative z-10 text-xl sm:text-2xl font-bold tracking-tight font-headline p-2 sm:p-4 text-left">
+          Pizza, Burger &amp; Fresh Juice Home Delivery in Chinnasalem<MapPin className="inline-block ml-2 h-5 w-5 sm:h-6 sm:w-6" />
         </h2>
       </div>
 

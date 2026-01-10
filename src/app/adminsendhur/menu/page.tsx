@@ -36,7 +36,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2, Plus, Upload } from 'lucide-react';
+import { Loader2, Plus, MoreHorizontal } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -52,6 +52,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -203,22 +209,38 @@ export default function AdminMenuPage() {
                           <TableHead>Name</TableHead>
                           <TableHead>Category</TableHead>
                           <TableHead className="text-right">Price</TableHead>
+                          <TableHead><span className="sr-only">Actions</span></TableHead>
                       </TableRow>
                   </TableHeader>
                   <TableBody>
                       {loading ? (
                           <TableRow>
-                              <TableCell colSpan={3} className="text-center">Loading...</TableCell>
+                              <TableCell colSpan={4} className="text-center">Loading...</TableCell>
                           </TableRow>
                       ) : menuItems.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={3} className="text-center">No items in the menu yet.</TableCell>
+                            <TableCell colSpan={4} className="text-center">No items in the menu yet.</TableCell>
                           </TableRow>
                       ) : menuItems.map((item) => (
                           <TableRow key={item.id}>
                               <TableCell className="font-medium">{item.name}</TableCell>
                               <TableCell>{item.category}</TableCell>
                               <TableCell className="text-right">₹{item.price.toFixed(2)}</TableCell>
+                              <TableCell className="text-right">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon">
+                                            <MoreHorizontal className="h-4 w-4" />
+                                            <span className="sr-only">Menu</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem>
+                                            Edit
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                              </TableCell>
                           </TableRow>
                       ))}
                   </TableBody>
@@ -342,20 +364,24 @@ export default function AdminMenuPage() {
             <form onSubmit={(e) => { e.preventDefault(); handleAddCategory(); }} className="space-y-4">
               <FormItem>
                   <FormLabel>Category Name</FormLabel>
-                  <Input
-                  placeholder="e.g., Snacks"
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value)}
-                  />
+                  <FormControl>
+                    <Input
+                    placeholder="e.g., Snacks"
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value)}
+                    />
+                  </FormControl>
               </FormItem>
               <FormItem>
                   <FormLabel>Order Number</FormLabel>
-                  <Input
-                  type="number"
-                  placeholder="e.g., 4"
-                  value={newCategoryOrder}
-                  onChange={(e) => setNewCategoryOrder(e.target.value === '' ? '' : Number(e.target.value))}
-                  />
+                  <FormControl>
+                    <Input
+                    type="number"
+                    placeholder="e.g., 4"
+                    value={newCategoryOrder}
+                    onChange={(e) => setNewCategoryOrder(e.target.value === '' ? '' : Number(e.target.value))}
+                    />
+                  </FormControl>
               </FormItem>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsAddCategoryDialogOpen(false)}>Cancel</Button>

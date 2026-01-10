@@ -8,7 +8,6 @@ import { db } from '@/lib/firebase';
 import { collection, addDoc, onSnapshot } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 import {
   Card,
@@ -20,6 +19,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -36,7 +36,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2, Plus, Upload } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -57,7 +57,9 @@ const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
   category: z.string().min(1, 'Please select a category.'),
-  imageId: z.string().min(1, 'Please select an image.'),
+  // The image will be handled as a FileList, but for validation we check the length.
+  // This will be processed before being sent to Firestore.
+  image: z.any().refine((files) => files?.length == 1, 'Image is required.'),
 });
 
 type MenuItemFormValues = z.infer<typeof formSchema>;
@@ -139,7 +141,15 @@ export default function AdminMenuPage() {
   const onSubmit = async (values: MenuItemFormValues) => {
     setIsSubmitting(true);
     try {
-      await addDoc(collection(db, 'menuItems'), values);
+      // NOTE: Image upload logic is not implemented yet.
+      // We are just storing a placeholder URL for now.
+      const newMenuItem = {
+        name: values.name,
+        price: values.price,
+        category: values.category,
+        imageUrl: 'https://placehold.co/400x400/FF7043/FFFFFF?text=Image',
+      };
+      await addDoc(collection(db, 'menuItems'), newMenuItem);
       toast({
         title: 'Item Added!',
         description: `${values.name} has been added to the menu.`,
@@ -175,6 +185,8 @@ export default function AdminMenuPage() {
     setNewCategoryOrder('');
     setIsAddCategoryDialogOpen(false);
   };
+
+  const imageRef = form.register("image");
 
   return (
     <div className="container mx-auto py-8 relative">
@@ -291,27 +303,16 @@ export default function AdminMenuPage() {
               />
               <FormField
                 control={form.control}
-                name="imageId"
+                name="image"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Image</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select an image" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {PlaceHolderImages.map((img) => (
-                          <SelectItem key={img.id} value={img.id}>
-                            {img.description}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                       <Input type="file" accept="image/*" {...imageRef} />
+                    </FormControl>
+                     <FormDescription>
+                      Upload an image for the menu item (e.g., 400x400px).
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

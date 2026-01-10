@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -12,7 +11,6 @@ import {
 import { Button } from './ui/button';
 import { useCart } from '@/context/CartProvider';
 import type { MenuItemType } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import QuantitySelector from './QuantitySelector';
 import { PlusCircle } from 'lucide-react';
 
@@ -23,7 +21,6 @@ interface MenuItemCardProps {
 export default function MenuItemCard({ item }: MenuItemCardProps) {
   const { addToCart, updateItemQuantity, cartItems } = useCart();
 
-  const placeholder = PlaceHolderImages.find((p) => p.id === item.imageId);
   const cartItem = cartItems.find((cartItem) => cartItem.id === item.id);
 
   const handleAddToCart = () => {
@@ -34,15 +31,12 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
     <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
       <CardHeader className="p-0">
         <div className="relative aspect-[3/2] w-full">
-          {placeholder && (
-            <Image
-              src={placeholder.imageUrl}
-              alt={item.name}
-              fill
-              className="object-cover"
-              data-ai-hint={placeholder.imageHint}
-            />
-          )}
+          <Image
+            src={item.imageUrl}
+            alt={item.name}
+            fill
+            className="object-cover"
+          />
         </div>
         <div className="p-2 pb-1 md:p-4 md:pb-2">
           <CardTitle className="font-headline text-sm md:text-base">{item.name}</CardTitle>

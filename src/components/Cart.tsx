@@ -15,7 +15,6 @@ import { Button } from './ui/button';
 import { ScrollArea } from './ui/scroll-area';
 import { useCart } from '@/context/CartProvider';
 import { Separator } from './ui/separator';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import QuantitySelector from './QuantitySelector';
 import CheckoutDialog from './CheckoutDialog';
 import { ShoppingCart, Trash2 } from 'lucide-react';
@@ -77,21 +76,15 @@ export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart
               <ScrollArea className="flex-grow pr-4">
                 <div className="space-y-6">
                   {cartItems.map((item) => {
-                    const placeholder = PlaceHolderImages.find(
-                      (p) => p.id === item.imageId
-                    );
                     return (
                       <div key={item.id} className="flex gap-4">
                         <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
-                          {placeholder && (
-                            <Image
-                              src={placeholder.imageUrl}
-                              alt={item.name}
-                              fill
-                              className="object-cover"
-                              data-ai-hint={placeholder.imageHint}
-                            />
-                          )}
+                          <Image
+                            src={item.imageUrl}
+                            alt={item.name}
+                            fill
+                            className="object-cover"
+                          />
                         </div>
                         <div className="flex-grow">
                           <h3 className="font-semibold">{item.name}</h3>

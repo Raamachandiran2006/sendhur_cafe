@@ -8,7 +8,7 @@ export interface MenuItemType {
   name: string;
   price: number;
   category: string;
-  imageId: string;
+  imageUrl: string;
 }
 
 export interface CartItemType {
@@ -16,7 +16,7 @@ export interface CartItemType {
   name: string;
   price: number;
   quantity: number;
-  imageId: string;
+  imageUrl: string;
 }
 
 export interface OrderType {

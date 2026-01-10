@@ -56,7 +56,7 @@ import {
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
-  category: z.enum(['Juices', 'Milkshakes', 'Combos']),
+  category: z.string().min(1, 'Please select a category.'),
   imageId: z.string().min(1, 'Please select an image.'),
 });
 
@@ -68,12 +68,16 @@ export default function AdminMenuPage() {
   const [menuItems, setMenuItems] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [categories, setCategories] = useState(['Juices', 'Milkshakes', 'Combos']);
+  const [isAddCategoryDialogOpen, setIsAddCategoryDialogOpen] = useState(false);
+  const [newCategory, setNewCategory] = useState('');
 
   const form = useForm<MenuItemFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
       price: 0,
+      category: '',
     },
   });
 
@@ -83,10 +87,16 @@ export default function AdminMenuPage() {
       q,
       (querySnapshot) => {
         const items: MenuItemType[] = [];
+        const uniqueCategories = new Set(categories);
         querySnapshot.forEach((doc) => {
-          items.push({ id: doc.id, ...(doc.data() as Omit<MenuItemType, 'id'>) });
+          const item = { id: doc.id, ...(doc.data() as Omit<MenuItemType, 'id'>) };
+          items.push(item);
+          if (item.category) {
+            uniqueCategories.add(item.category);
+          }
         });
         setMenuItems(items);
+        setCategories(Array.from(uniqueCategories));
         setLoading(false);
       },
       (error) => {
@@ -126,6 +136,20 @@ export default function AdminMenuPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleAddCategory = () => {
+    if (newCategory && !categories.includes(newCategory)) {
+      const updatedCategories = [...categories, newCategory];
+      setCategories(updatedCategories);
+      form.setValue('category', newCategory);
+      toast({
+        title: 'Category Added',
+        description: `"${newCategory}" has been added.`,
+      });
+    }
+    setNewCategory('');
+    setIsAddCategoryDialogOpen(false);
   };
 
   return (
@@ -217,23 +241,26 @@ export default function AdminMenuPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Category</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a category" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Juices">Juices</SelectItem>
-                        <SelectItem value="Milkshakes">
-                          Milkshakes
-                        </SelectItem>
-                        <SelectItem value="Combos">Combos</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <div className="flex items-center gap-2">
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button type="button" variant="outline" size="icon" onClick={() => setIsAddCategoryDialogOpen(true)}>
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -275,6 +302,28 @@ export default function AdminMenuPage() {
               </DialogFooter>
             </form>
           </Form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddCategoryDialogOpen} onOpenChange={setIsAddCategoryDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Category</DialogTitle>
+            <DialogDescription>
+              Enter the name for the new category.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Input
+              placeholder="e.g., Snacks"
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddCategoryDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleAddCategory}>Add Category</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

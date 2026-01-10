@@ -9,6 +9,7 @@ import {
   doc,
   updateDoc,
   FirestoreError,
+  where,
 } from 'firebase/firestore';
 import type { OrderType, OrderStatus } from '@/lib/types';
 import { useFirestore } from '@/firebase';
@@ -26,6 +27,7 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Loader2 } from 'lucide-react';
 
 export default function AdminSendhurPage() {
   const [orders, setOrders] = useState<OrderType[]>([]);
@@ -35,7 +37,11 @@ export default function AdminSendhurPage() {
 
   useEffect(() => {
     if (!db) return;
-    const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+    const q = query(
+      collection(db, 'orders'),
+      where('status', 'in', ['PLACED', 'CONFIRMED', 'OUT_FOR_DELIVERY']),
+      orderBy('createdAt', 'desc')
+    );
     const unsubscribe = onSnapshot(
       q,
       (querySnapshot) => {
@@ -143,7 +149,9 @@ export default function AdminSendhurPage() {
       <h1 className="text-3xl font-bold mb-6">Live Orders</h1>
 
       {loading ? (
-        <p>Loading orders...</p>
+        <div className="flex justify-center items-center h-48">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
       ) : orders.length === 0 ? (
         <Card>
           <CardContent className="pt-6">

@@ -14,7 +14,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { ClipboardList, LayoutGrid, ShoppingBag, Settings } from 'lucide-react';
+import { ClipboardList, LayoutGrid, ShoppingBag, Settings, History } from 'lucide-react';
 import { Button } from './ui/button';
 
 export default function AdminSidebar({
@@ -50,6 +50,18 @@ export default function AdminSidebar({
                 <Link href="/adminsendhur">
                   <ClipboardList />
                   <span>Live Orders</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith('/adminsendhur/past-orders')}
+                tooltip="Past Orders"
+              >
+                <Link href="/adminsendhur/past-orders">
+                  <History />
+                  <span>Past Orders</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

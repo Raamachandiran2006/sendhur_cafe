@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, onSnapshot } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import type { MenuItemType } from '@/lib/types';
+import type { MenuItemType, CategoryType } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 import {
@@ -68,9 +68,14 @@ export default function AdminMenuPage() {
   const [menuItems, setMenuItems] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [categories, setCategories] = useState(['Juices', 'Milkshakes', 'Combos']);
+  const [categories, setCategories] = useState<CategoryType[]>([
+    { name: 'Juices', order: 1 },
+    { name: 'Milkshakes', order: 2 },
+    { name: 'Combos', order: 3 },
+  ]);
   const [isAddCategoryDialogOpen, setIsAddCategoryDialogOpen] = useState(false);
   const [newCategory, setNewCategory] = useState('');
+  const [newCategoryOrder, setNewCategoryOrder] = useState<number | ''>('');
 
   const form = useForm<MenuItemFormValues>({
     resolver: zodResolver(formSchema),
@@ -87,16 +92,19 @@ export default function AdminMenuPage() {
       q,
       (querySnapshot) => {
         const items: MenuItemType[] = [];
-        const uniqueCategories = new Set(categories);
+        const uniqueCategories = new Map<string, CategoryType>();
+        categories.forEach(cat => uniqueCategories.set(cat.name, cat));
+
         querySnapshot.forEach((doc) => {
           const item = { id: doc.id, ...(doc.data() as Omit<MenuItemType, 'id'>) };
           items.push(item);
-          if (item.category) {
-            uniqueCategories.add(item.category);
+          if (item.category && !uniqueCategories.has(item.category)) {
+            // This is a simplified approach. Ideally, categories would be a separate collection.
+            uniqueCategories.set(item.category, { name: item.category, order: (uniqueCategories.size + 1) * 10 });
           }
         });
         setMenuItems(items);
-        setCategories(Array.from(uniqueCategories));
+        setCategories(Array.from(uniqueCategories.values()).sort((a, b) => a.order - b.order));
         setLoading(false);
       },
       (error) => {
@@ -139,16 +147,18 @@ export default function AdminMenuPage() {
   };
 
   const handleAddCategory = () => {
-    if (newCategory && !categories.includes(newCategory)) {
-      const updatedCategories = [...categories, newCategory];
-      setCategories(updatedCategories);
-      form.setValue('category', newCategory);
-      toast({
-        title: 'Category Added',
-        description: `"${newCategory}" has been added.`,
-      });
+    if (newCategory && newCategoryOrder !== '' && !categories.some(c => c.name === newCategory)) {
+        const newCat: CategoryType = { name: newCategory, order: Number(newCategoryOrder) };
+        const updatedCategories = [...categories, newCat].sort((a,b) => a.order - b.order);
+        setCategories(updatedCategories);
+        form.setValue('category', newCategory);
+        toast({
+            title: 'Category Added',
+            description: `"${newCategory}" has been added.`,
+        });
     }
     setNewCategory('');
+    setNewCategoryOrder('');
     setIsAddCategoryDialogOpen(false);
   };
 
@@ -253,7 +263,7 @@ export default function AdminMenuPage() {
                         </FormControl>
                         <SelectContent>
                           {categories.map((cat) => (
-                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                            <SelectItem key={cat.name} value={cat.name}>{cat.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -310,15 +320,27 @@ export default function AdminMenuPage() {
           <DialogHeader>
             <DialogTitle>Add New Category</DialogTitle>
             <DialogDescription>
-              Enter the name for the new category.
+              Enter the name and display order for the new category.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <Input
-              placeholder="e.g., Snacks"
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
-            />
+             <FormItem>
+                <FormLabel>Category Name</FormLabel>
+                <Input
+                placeholder="e.g., Snacks"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                />
+            </FormItem>
+            <FormItem>
+                <FormLabel>Order Number</FormLabel>
+                <Input
+                type="number"
+                placeholder="e.g., 4"
+                value={newCategoryOrder}
+                onChange={(e) => setNewCategoryOrder(e.target.value === '' ? '' : Number(e.target.value))}
+                />
+            </FormItem>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsAddCategoryDialogOpen(false)}>Cancel</Button>

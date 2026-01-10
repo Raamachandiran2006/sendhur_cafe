@@ -1,8 +1,13 @@
+export interface CategoryType {
+  name: string;
+  order: number;
+}
+
 export interface MenuItemType {
   id: string;
   name: string;
   price: number;
-  category: 'Juices' | 'Milkshakes' | 'Combos';
+  category: string;
   imageId: string;
 }
 

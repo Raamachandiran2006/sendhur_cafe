@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
 import { collection, onSnapshot } from 'firebase/firestore';
-import type { MenuItemType } from '@/lib/types';
+import type { MenuItemType, CategoryType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
@@ -21,24 +21,37 @@ import { Skeleton } from './ui/skeleton';
 export default function Menu() {
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<CategoryType[]>([
+    { name: 'Juices', order: 1 },
+    { name: 'Milkshakes', order: 2 },
+    { name: 'Combos', order: 3 },
+  ]);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "menuItems"), (snapshot) => {
       const items: MenuItemType[] = [];
+      const uniqueCategories = new Map<string, CategoryType>();
+      categories.forEach(cat => uniqueCategories.set(cat.name, cat));
+
       snapshot.forEach((doc) => {
-        items.push({ id: doc.id, ...(doc.data() as any) });
+        const item = { id: doc.id, ...(doc.data() as any) };
+        items.push(item);
+        if (item.category && !uniqueCategories.has(item.category)) {
+          // Fallback for categories not in the initial list
+          uniqueCategories.set(item.category, { name: item.category, order: (uniqueCategories.size + 1) * 10 });
+        }
       });
       setMenuData(items);
+      setCategories(Array.from(uniqueCategories.values()).sort((a,b) => a.order - b.order));
       setLoading(false);
     });
 
     return () => unsubscribe();
   }, []);
 
-  const categories = ['Juices', 'Milkshakes', 'Combos'];
-  const itemsByCategory = categories.map((category) => ({
-    category,
-    items: menuData.filter((item) => item.category === category),
+  const itemsByCategory = categories.map(({ name }) => ({
+    category: name,
+    items: menuData.filter((item) => item.category === name),
   }));
 
   return (

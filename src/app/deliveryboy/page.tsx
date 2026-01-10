@@ -9,12 +9,13 @@ import {
   where,
   FirestoreError,
 } from 'firebase/firestore';
-import type { OrderType, OrderStatus } from '@/lib/types';
+import type { OrderType } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -24,12 +25,16 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function DeliveryBoyPage() {
   const [orders, setOrders] = useState<OrderType[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const db = useFirestore();
+  const [showCashCalculator, setShowCashCalculator] = useState<string | null>(null);
+  const [customerPaid, setCustomerPaid] = useState<number | string>('');
 
   useEffect(() => {
     if (!db) return;
@@ -63,6 +68,24 @@ export default function DeliveryBoyPage() {
 
     return () => unsubscribe();
   }, [db, toast]);
+  
+  const handleCashClick = (orderId: string) => {
+    if (showCashCalculator === orderId) {
+        setShowCashCalculator(null);
+        setCustomerPaid('');
+    } else {
+        setShowCashCalculator(orderId);
+        setCustomerPaid('');
+    }
+  };
+
+  const calculateReturnAmount = (total: number) => {
+    const paid = Number(customerPaid);
+    if (!isNaN(paid) && paid >= total) {
+      return (paid - total).toFixed(2);
+    }
+    return '0.00';
+  };
 
   return (
     <div className="container mx-auto py-8">
@@ -133,6 +156,39 @@ export default function DeliveryBoyPage() {
                   <p>Collect: Rs.{order.totalAmount.toFixed(2)}</p>
                 </div>
               </CardContent>
+              <CardFooter className="flex-col gap-4 items-stretch">
+                <div className="flex gap-2 w-full">
+                    <Button
+                        className="flex-1"
+                        variant={showCashCalculator === order.id ? 'secondary' : 'outline'}
+                        onClick={() => handleCashClick(order.id)}
+                    >
+                        Cash
+                    </Button>
+                    <Button className="flex-1" variant="outline">UPI</Button>
+                </div>
+                {showCashCalculator === order.id && (
+                    <div className="p-4 border rounded-md bg-background space-y-4">
+                        <h4 className="font-semibold text-center">Cash Calculator</h4>
+                        <div className="grid gap-2">
+                            <Label htmlFor={`customer-paid-${order.id}`}>Customer Paid (Rs.)</Label>
+                            <Input
+                                id={`customer-paid-${order.id}`}
+                                type="number"
+                                placeholder="Enter amount received"
+                                value={customerPaid}
+                                onChange={(e) => setCustomerPaid(e.target.value)}
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label>Return Amount (Rs.)</Label>
+                            <div className="p-2 h-10 border rounded-md bg-muted text-lg font-bold flex items-center">
+                               {calculateReturnAmount(order.totalAmount)}
+                            </div>
+                        </div>
+                    </div>
+                )}
+              </CardFooter>
             </Card>
           ))}
         </div>

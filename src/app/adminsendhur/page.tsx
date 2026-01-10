@@ -190,15 +190,10 @@ export default function AdminSendhurPage() {
           </Button>
         );
       case 'OUT_FOR_DELIVERY':
-        return (
-          <Button className="w-full" onClick={() => handleStatusChange(order.id, 'DELIVERED')}>
-            Deliver
-          </Button>
-        );
       case 'DELIVERED':
       case 'CANCELLED':
       default:
-        return null; // No actions for completed or cancelled orders
+        return null; // No actions for out for delivery, completed or cancelled orders
     }
   };
 

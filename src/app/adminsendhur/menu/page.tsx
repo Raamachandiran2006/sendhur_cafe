@@ -85,6 +85,14 @@ export default function AdminMenuPage() {
       category: '',
     },
   });
+  
+  const addCategoryForm = useForm({
+    defaultValues: {
+      categoryName: '',
+      categoryOrder: '',
+    }
+  });
+
 
   useEffect(() => {
     const q = collection(db, 'menuItems');
@@ -323,29 +331,31 @@ export default function AdminMenuPage() {
               Enter the name and display order for the new category.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
-             <FormItem>
-                <FormLabel>Category Name</FormLabel>
-                <Input
-                placeholder="e.g., Snacks"
-                value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
-                />
-            </FormItem>
-            <FormItem>
-                <FormLabel>Order Number</FormLabel>
-                <Input
-                type="number"
-                placeholder="e.g., 4"
-                value={newCategoryOrder}
-                onChange={(e) => setNewCategoryOrder(e.target.value === '' ? '' : Number(e.target.value))}
-                />
-            </FormItem>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAddCategoryDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleAddCategory}>Add Category</Button>
-          </DialogFooter>
+          <Form {...addCategoryForm}>
+            <form onSubmit={(e) => { e.preventDefault(); handleAddCategory(); }} className="space-y-4">
+              <FormItem>
+                  <FormLabel>Category Name</FormLabel>
+                  <Input
+                  placeholder="e.g., Snacks"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  />
+              </FormItem>
+              <FormItem>
+                  <FormLabel>Order Number</FormLabel>
+                  <Input
+                  type="number"
+                  placeholder="e.g., 4"
+                  value={newCategoryOrder}
+                  onChange={(e) => setNewCategoryOrder(e.target.value === '' ? '' : Number(e.target.value))}
+                  />
+              </FormItem>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsAddCategoryDialogOpen(false)}>Cancel</Button>
+                <Button type="submit">Add Category</Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

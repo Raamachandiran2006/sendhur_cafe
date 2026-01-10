@@ -9,21 +9,12 @@ import type { CartItemType, OrderType, ChargesType } from '@/lib/types';
 // Server-side Firebase initialization
 function getDb() {
   if (!getApps().length) {
-    let firebaseApp;
-    try {
-      firebaseApp = initializeApp();
-    } catch (e) {
-      if (process.env.NODE_ENV === "production") {
-        console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
-      }
-      firebaseApp = initializeApp(firebaseConfig);
-    }
-    return getFirestore(firebaseApp);
+    // In a server environment, we can't rely on the automatic SDK configuration.
+    // We must explicitly use the config object.
+    return getFirestore(initializeApp(firebaseConfig));
   }
   return getFirestore(getApp());
 }
-
-const db = getDb();
 
 const customerSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -49,6 +40,8 @@ export async function placeOrder(
   if (!cartItems || cartItems.length === 0) {
     return { success: false, error: 'Cart is empty.' };
   }
+  
+  const db = getDb();
 
   let parcelCharge = 0;
   let deliveryCharge = 0;

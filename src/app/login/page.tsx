@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -41,6 +41,7 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(false);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(formSchema),
@@ -53,17 +54,25 @@ export default function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     setIsSubmitting(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
-      toast({
-        title: 'Login Successful',
-        description: "You've been successfully logged in.",
-      });
+      if (isSignUp) {
+        await createUserWithEmailAndPassword(auth, values.email, values.password);
+        toast({
+          title: 'Account Created',
+          description: 'You have been successfully logged in.',
+        });
+      } else {
+        await signInWithEmailAndPassword(auth, values.email, values.password);
+        toast({
+          title: 'Login Successful',
+          description: "You've been successfully logged in.",
+        });
+      }
       const redirect = searchParams.get('redirect') || '/adminsendhur';
       router.push(redirect);
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
+        title: isSignUp ? 'Sign Up Failed' : 'Login Failed',
         description: error.message || 'An unknown error occurred.',
       });
     } finally {
@@ -78,9 +87,9 @@ export default function LoginPage() {
             <div className='flex justify-center'>
                 <Image src="/logo.png" alt="Sendhur Juice and Snacks Logo" width={80} height={80} className="mr-4" />
             </div>
-          <CardTitle>Admin Login</CardTitle>
+          <CardTitle>{isSignUp ? 'Create Admin Account' : 'Admin Login'}</CardTitle>
           <CardDescription>
-            Enter your credentials to access the admin panel.
+            {isSignUp ? 'Enter your details to create a new account.' : 'Enter your credentials to access the admin panel.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -120,10 +129,27 @@ export default function LoginPage() {
                 {isSubmitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Login
+                {isSignUp ? 'Create Account' : 'Login'}
               </Button>
             </form>
           </Form>
+           <div className="mt-4 text-center text-sm">
+            {isSignUp ? (
+              <>
+                Already have an account?{' '}
+                <Button variant="link" className="p-0 h-auto" onClick={() => setIsSignUp(false)}>
+                  Login
+                </Button>
+              </>
+            ) : (
+              <>
+                Don&apos;t have an account?{' '}
+                <Button variant="link" className="p-0 h-auto" onClick={() => setIsSignUp(true)}>
+                  Create account
+                </Button>
+              </>
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>

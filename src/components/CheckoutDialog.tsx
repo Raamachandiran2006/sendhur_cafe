@@ -120,11 +120,6 @@ export default function CheckoutDialog({
     try {
       const result = await placeOrder(values, cartItems, totalPrice);
       if (result.success) {
-        toast({
-          title: 'Order Placed!',
-          description: 'Your fresh juice is on its way.',
-        });
-
         // Save details to local storage on successful order
         try {
           localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(values));
@@ -156,7 +151,6 @@ export default function CheckoutDialog({
     if (!isOpen) {
       // Don't reset form on close, so user can see their autofilled details
       // form.reset(); 
-      setShowConfirmation(false);
     }
   };
 

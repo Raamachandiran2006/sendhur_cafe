@@ -1,4 +1,5 @@
 'use client';
+import { useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from './ui/button';
 import { CheckCircle2 } from 'lucide-react';
@@ -12,6 +13,16 @@ export default function OrderConfirmation({
   open,
   onOpenChange,
 }: OrderConfirmationProps) {
+  useEffect(() => {
+    if (open) {
+      const timer = setTimeout(() => {
+        onOpenChange(false);
+      }, 4000); // Auto-close after 4 seconds
+
+      return () => clearTimeout(timer); // Cleanup timer on unmount
+    }
+  }, [open, onOpenChange]);
+
   if (!open) return null;
 
   return (
@@ -25,9 +36,9 @@ export default function OrderConfirmation({
                 className="mb-6"
             />
             <CheckCircle2 className="h-16 w-16 text-green-500 mb-4" />
-            <h1 className="text-2xl font-bold mb-2">Order Placed!</h1>
+            <h1 className="text-2xl font-bold mb-2">Your order is received!</h1>
             <p className="text-muted-foreground mb-8 max-w-sm">
-                Thank you for your order. We will call you in a minute to confirm the details.
+                We will call you in a minute.
             </p>
             <Button onClick={() => onOpenChange(false)} size="lg">Continue Shopping</Button>
         </div>

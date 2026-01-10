@@ -107,7 +107,9 @@ export default function CheckoutDialog({
         }
       }
     }
-    fetchChargesAndDetails();
+    if (db) {
+      fetchChargesAndDetails();
+    }
   }, [open, db, toast, form]);
 
 

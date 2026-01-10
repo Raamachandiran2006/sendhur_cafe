@@ -7,7 +7,7 @@ export interface CategoryType {
 }
 
 export interface MenuItemType {
-  id: string;
+  id:string;
   name: string;
   price: number;
   category: string;
@@ -25,10 +25,12 @@ export interface OrderItemType {
   quantity: number;
 }
 
+export type OrderStatus = 'PLACED' | 'CONFIRMED' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'CANCELLED';
+
 export interface OrderType {
   id: string;
   createdAt: Timestamp;
-  status: 'PLACED' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED';
+  status: OrderStatus;
   items: OrderItemType[];
   customer: {
     name: string;

@@ -10,7 +10,7 @@ import {
   updateDoc,
   FirestoreError,
 } from 'firebase/firestore';
-import type { OrderType } from '@/lib/types';
+import type { OrderType, OrderStatus } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import {
   Card,
@@ -20,18 +20,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export default function AdminSendhurPage() {
   const [orders, setOrders] = useState<OrderType[]>([]);
@@ -56,8 +50,8 @@ export default function AdminSendhurPage() {
         console.error('Error fetching orders: ', error);
         toast({
           variant: 'destructive',
-          title: 'Error',
-          description: 'Could not fetch orders.',
+          title: 'Error fetching orders',
+          description: 'Could not load orders from the database.',
         });
         setLoading(false);
       }
@@ -68,7 +62,7 @@ export default function AdminSendhurPage() {
 
   const handleStatusChange = async (
     orderId: string,
-    newStatus: 'PLACED' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED'
+    newStatus: OrderStatus
   ) => {
     if (!db) return;
     const orderRef = doc(db, 'orders', orderId);
@@ -91,6 +85,62 @@ export default function AdminSendhurPage() {
     }
   };
 
+  const getStatusBadgeVariant = (status: OrderStatus) => {
+    switch (status) {
+      case 'CANCELLED':
+        return 'destructive';
+      case 'DELIVERED':
+        return 'secondary';
+      case 'CONFIRMED':
+      case 'OUT_FOR_DELIVERY':
+        return 'default';
+      default:
+        return 'outline';
+    }
+  };
+
+  const getCardBorderClass = (status: OrderStatus) => {
+    switch (status) {
+        case 'CONFIRMED':
+        case 'OUT_FOR_DELIVERY':
+            return 'border-yellow-500';
+        case 'CANCELLED':
+            return 'border-red-500';
+        case 'DELIVERED':
+            return 'border-green-500';
+        default:
+            return '';
+    }
+  }
+
+  const renderActionButtons = (order: OrderType) => {
+    switch (order.status) {
+      case 'PLACED':
+        return (
+          <div className="flex gap-2">
+            <Button className="flex-1" onClick={() => handleStatusChange(order.id, 'CONFIRMED')}>Accept</Button>
+            <Button className="flex-1" variant="destructive" onClick={() => handleStatusChange(order.id, 'CANCELLED')}>Reject</Button>
+          </div>
+        );
+      case 'CONFIRMED':
+        return (
+          <Button className="w-full" onClick={() => handleStatusChange(order.id, 'OUT_FOR_DELIVERY')}>
+            Ready for Delivery
+          </Button>
+        );
+      case 'OUT_FOR_DELIVERY':
+        return (
+          <Button className="w-full" onClick={() => handleStatusChange(order.id, 'DELIVERED')}>
+            Deliver
+          </Button>
+        );
+      case 'DELIVERED':
+      case 'CANCELLED':
+      default:
+        return null; // No actions for completed or cancelled orders
+    }
+  };
+
   return (
     <div className="container mx-auto py-8">
       <h1 className="text-3xl font-bold mb-6">Live Orders</h1>
@@ -106,18 +156,12 @@ export default function AdminSendhurPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {orders.map((order) => (
-            <Card key={order.id} className="flex flex-col">
+            <Card key={order.id} className={cn("flex flex-col border-2", getCardBorderClass(order.status))}>
               <CardHeader>
                 <CardTitle className="flex justify-between items-start">
                   <span>Order #{order.id.substring(0, 6)}...</span>
                   <Badge
-                    variant={
-                      order.status === 'CANCELLED'
-                        ? 'destructive'
-                        : order.status === 'DELIVERED'
-                        ? 'secondary'
-                        : 'default'
-                    }
+                    variant={getStatusBadgeVariant(order.status)}
                   >
                     {order.status}
                   </Badge>
@@ -178,27 +222,7 @@ export default function AdminSendhurPage() {
                 </div>
               </CardContent>
               <CardFooter className="flex-col items-stretch gap-4">
-                <div>
-                  <label className="text-sm font-medium">
-                    Update Status
-                  </label>
-                  <Select
-                    defaultValue={order.status}
-                    onValueChange={(
-                      value: 'PLACED' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED'
-                    ) => handleStatusChange(order.id, value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Update Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="PLACED">Placed</SelectItem>
-                      <SelectItem value="CONFIRMED">Confirmed</SelectItem>
-                      <SelectItem value="DELIVERED">Delivered</SelectItem>
-                      <SelectItem value="CANCELLED">Cancelled</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {renderActionButtons(order)}
                 <Button variant="outline">Print</Button>
               </CardFooter>
             </Card>

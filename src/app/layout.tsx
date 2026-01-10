@@ -9,6 +9,7 @@ import OrderConfirmation from '@/components/OrderConfirmation';
 export const metadata: Metadata = {
   title: 'Pizza, Burger & Juice Delivery in Chinnasalem | Sendhur Juice and Snacks',
   description: 'Pizza delivered to your door.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
@@ -30,7 +31,6 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
           rel="stylesheet"
         />
-        <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#FF7043" />
         <PwaRegistry />
       </head>

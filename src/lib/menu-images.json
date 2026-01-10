@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "name": "Fresh Juice",
+      "path": "/images/menu/fresh-juice.png"
+    },
+    {
+      "name": "Burger",
+      "path": "/images/menu/burger.png"
+    }
+  ]
+}

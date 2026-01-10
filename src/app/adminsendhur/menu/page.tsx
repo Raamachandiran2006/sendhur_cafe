@@ -8,6 +8,7 @@ import { db } from '@/lib/firebase';
 import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
+import menuImages from '@/lib/menu-images.json';
 
 import {
   Card,
@@ -75,7 +76,7 @@ const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
   category: z.string().min(1, 'Please select a category.'),
-  image: z.any(),
+  imageUrl: z.string().optional(),
 });
 
 type MenuItemFormValues = z.infer<typeof formSchema>;
@@ -98,6 +99,7 @@ export default function AdminMenuPage() {
       name: '',
       price: 0,
       category: '',
+      imageUrl: '',
     },
   });
   
@@ -163,10 +165,15 @@ export default function AdminMenuPage() {
 
   useEffect(() => {
     if (editingItem) {
-      form.reset(editingItem);
+      form.reset({
+        name: editingItem.name,
+        price: editingItem.price,
+        category: editingItem.category,
+        imageUrl: editingItem.imageUrl || '',
+      });
       setIsItemDialogOpen(true);
     } else {
-      form.reset({ name: '', price: 0, category: '' });
+      form.reset({ name: '', price: 0, category: '', imageUrl: '' });
     }
   }, [editingItem, form]);
 
@@ -203,7 +210,7 @@ export default function AdminMenuPage() {
         name: values.name,
         price: values.price,
         category: values.category,
-        imageUrl: editingItem?.imageUrl || '',
+        imageUrl: values.imageUrl || '',
       };
 
       if (editingItem) {
@@ -241,7 +248,7 @@ export default function AdminMenuPage() {
     if (newCategory && newCategoryOrder !== '' && !categories.some(c => c.name === newCategory)) {
         try {
             const newCat: Omit<CategoryType, 'id'> = { name: newCategory, order: Number(newCategoryOrder) };
-            await addDoc(collection(db, 'categories'), newCat);
+            const docRef = await addDoc(collection(db, 'categories'), newCat);
             form.setValue('category', newCategory);
             toast({
                 title: 'Category Added',
@@ -266,8 +273,6 @@ export default function AdminMenuPage() {
     }
     setIsItemDialogOpen(open);
   };
-
-  const imageRef = form.register("image");
 
   return (
     <div className="container mx-auto py-8 relative">
@@ -419,16 +424,27 @@ export default function AdminMenuPage() {
               />
               <FormField
                 control={form.control}
-                name="image"
+                name="imageUrl"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Select Image</FormLabel>
-                    <FormControl>
-                       <Input type="file" accept="image/*" {...imageRef} />
-                    </FormControl>
-                     <FormDescription>
-                      Recommended size: 400x400px.
-                    </FormDescription>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select an image" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {menuImages.images.map((image) => (
+                          <SelectItem key={image.name} value={image.path}>
+                            {image.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -77,7 +77,7 @@ export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart
                 <div className="space-y-6">
                   {cartItems.map((item) => {
                     return (
-                      <div key={item.id} className="flex gap-4">
+                      <div key={item.id} className="flex items-center gap-4">
                         <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md bg-secondary">
                           {item.imageUrl ? (
                             <Image
@@ -92,8 +92,8 @@ export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart
                             </div>
                           )}
                         </div>
-                        <div className="flex-grow">
-                          <h3 className="font-semibold">{item.name}</h3>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold truncate">{item.name}</h3>
                           <p className="text-sm text-muted-foreground">
                             ₹{item.price.toFixed(2)}
                           </p>
@@ -104,14 +104,16 @@ export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart
                              />
                           </div>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => removeFromCart(item.id)}
-                          aria-label={`Remove ${item.name} from cart`}
-                        >
-                          <Trash2 className="h-4 w-4 text-muted-foreground" />
-                        </Button>
+                        <div className="flex-shrink-0">
+                            <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => removeFromCart(item.id)}
+                            aria-label={`Remove ${item.name} from cart`}
+                            >
+                            <Trash2 className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                        </div>
                       </div>
                     );
                   })}

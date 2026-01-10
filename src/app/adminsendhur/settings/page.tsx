@@ -26,57 +26,70 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import type { ChargesType } from '@/lib/types';
+import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
   parcelCharge: z.coerce.number().min(0, 'Parcel charge must be a positive number.'),
   deliveryCharge: z.coerce.number().min(0, 'Delivery charge must be a positive number.'),
+  latitude: z.coerce.number().min(-90).max(90, 'Invalid latitude.'),
+  longitude: z.coerce.number().min(-180).max(180, 'Invalid longitude.'),
+  serviceRadius: z.coerce.number().min(0, 'Service radius must be a positive number.'),
 });
 
-type ChargesFormValues = z.infer<typeof formSchema>;
+type SettingsFormValues = z.infer<typeof formSchema>;
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const form = useForm<ChargesFormValues>({
+  const form = useForm<SettingsFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       parcelCharge: 0,
       deliveryCharge: 0,
+      latitude: 0,
+      longitude: 0,
+      serviceRadius: 0,
     },
   });
 
   useEffect(() => {
-    async function fetchCharges() {
+    async function fetchSettings() {
       try {
-        const chargesRef = doc(db, 'settings', 'charges');
-        const docSnap = await getDoc(chargesRef);
+        const settingsRef = doc(db, 'settings', 'charges');
+        const docSnap = await getDoc(settingsRef);
         if (docSnap.exists()) {
           const data = docSnap.data() as ChargesType;
-          form.reset(data);
+          form.reset({
+            parcelCharge: data.parcelCharge || 0,
+            deliveryCharge: data.deliveryCharge || 0,
+            latitude: data.latitude || 0,
+            longitude: data.longitude || 0,
+            serviceRadius: data.serviceRadius || 0,
+          });
         }
       } catch (error) {
         toast({
           variant: 'destructive',
           title: 'Error fetching settings',
-          description: 'Could not load charges from the database.',
+          description: 'Could not load settings from the database.',
         });
       } finally {
         setLoading(false);
       }
     }
-    fetchCharges();
+    fetchSettings();
   }, [form, toast]);
 
-  const onSubmit = async (values: ChargesFormValues) => {
+  const onSubmit = async (values: SettingsFormValues) => {
     setIsSubmitting(true);
     try {
-      const chargesRef = doc(db, 'settings', 'charges');
-      await setDoc(chargesRef, values, { merge: true });
+      const settingsRef = doc(db, 'settings', 'charges');
+      await setDoc(settingsRef, values, { merge: true });
       toast({
         title: 'Settings Saved!',
-        description: 'Parcel and delivery charges have been updated.',
+        description: 'Your settings have been updated successfully.',
       });
     } catch (error) {
       toast({
@@ -97,45 +110,98 @@ export default function AdminSettingsPage() {
       <h1 className="text-3xl font-bold mb-6">Settings</h1>
       <Card className="max-w-2xl">
         <CardHeader>
-          <CardTitle>Charges</CardTitle>
+          <CardTitle>General Settings</CardTitle>
           <CardDescription>
-            Set the parcel and delivery charges for all orders.
+            Manage application-wide settings from here.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex justify-center items-center h-24">
+            <div className="flex justify-center items-center h-48">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
           ) : (
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="parcelCharge"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Parcel Charge (Rs.)</FormLabel>
-                      <FormControl>
-                        <Input type="number" step="0.01" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="deliveryCharge"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Delivery Charge (Rs.)</FormLabel>
-                      <FormControl>
-                        <Input type="number" step="0.01" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <div>
+                  <h3 className="text-lg font-medium mb-2">Order Charges</h3>
+                   <div className="space-y-4 rounded-md border p-4">
+                      <FormField
+                        control={form.control}
+                        name="parcelCharge"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Parcel Charge (Rs.)</FormLabel>
+                            <FormControl>
+                              <Input type="number" step="0.01" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="deliveryCharge"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Delivery Charge (Rs.)</FormLabel>
+                            <FormControl>
+                              <Input type="number" step="0.01" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                   </div>
+                </div>
+
+                <div>
+                   <h3 className="text-lg font-medium mb-2">Service Area</h3>
+                   <div className="space-y-4 rounded-md border p-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="latitude"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Shop Latitude</FormLabel>
+                                <FormControl>
+                                    <Input type="number" step="any" placeholder="e.g. 11.5367" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="longitude"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Shop Longitude</FormLabel>
+                                <FormControl>
+                                    <Input type="number" step="any" placeholder="e.g. 78.8253" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                     <FormField
+                        control={form.control}
+                        name="serviceRadius"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Service Radius (in Kilometers)</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="0.1" placeholder="e.g. 5" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                   </div>
+                </div>
+
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

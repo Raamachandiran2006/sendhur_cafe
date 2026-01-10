@@ -45,4 +45,7 @@ export interface OrderType {
 export interface ChargesType {
     parcelCharge: number;
     deliveryCharge: number;
+    latitude?: number;
+    longitude?: number;
+    serviceRadius?: number;
 }

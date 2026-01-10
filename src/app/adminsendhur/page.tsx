@@ -10,6 +10,7 @@ import {
   updateDoc,
   FirestoreError,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import type { OrderType, OrderStatus } from '@/lib/types';
 import { useFirestore } from '@/firebase';
@@ -76,15 +77,16 @@ export default function AdminSendhurPage() {
     stopRingtone(); // Stop the sound immediately
 
     const unseenOrders = orders.filter(o => o.status === 'PLACED' && !o.isSeen);
+    if (unseenOrders.length === 0) return;
     
-    // Batch update documents
-    const promises = unseenOrders.map(order => {
+    const batch = writeBatch(db);
+    unseenOrders.forEach(order => {
         const orderRef = doc(db, 'orders', order.id);
-        return updateDoc(orderRef, { isSeen: true });
+        batch.update(orderRef, { isSeen: true });
     });
 
     try {
-        await Promise.all(promises);
+        await batch.commit();
     } catch (error) {
         console.error('Error marking orders as seen: ', error);
         toast({
@@ -169,8 +171,15 @@ export default function AdminSendhurPage() {
   };
 
   return (
-    <div className="container mx-auto py-8" onClick={hasUnseenOrder ? handleMarkAllAsSeen : undefined}>
-      <h1 className="text-3xl font-bold mb-6">Live Orders</h1>
+    <div className="container mx-auto py-8">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold">Live Orders</h1>
+        {hasUnseenOrder && (
+          <Button onClick={handleMarkAllAsSeen} size="lg">
+            Mark All as Seen
+          </Button>
+        )}
+      </div>
 
       {loading ? (
         <div className="flex justify-center items-center h-48">

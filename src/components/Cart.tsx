@@ -17,7 +17,7 @@ import { useCart } from '@/context/CartProvider';
 import { Separator } from './ui/separator';
 import QuantitySelector from './QuantitySelector';
 import CheckoutDialog from './CheckoutDialog';
-import { ShoppingCart, Trash2 } from 'lucide-react';
+import { ShoppingCart, Trash2, ImageOff } from 'lucide-react';
 
 interface CartProps {
   useButtonTrigger?: boolean;
@@ -78,13 +78,19 @@ export default function Cart({ useButtonTrigger = false, buttonText = "Open Cart
                   {cartItems.map((item) => {
                     return (
                       <div key={item.id} className="flex gap-4">
-                        <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
-                          <Image
-                            src={item.imageUrl}
-                            alt={item.name}
-                            fill
-                            className="object-cover"
-                          />
+                        <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md bg-secondary">
+                          {item.imageUrl ? (
+                            <Image
+                              src={item.imageUrl}
+                              alt={item.name}
+                              fill
+                              className="object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                              <ImageOff className="h-8 w-8 text-muted-foreground" />
+                            </div>
+                          )}
                         </div>
                         <div className="flex-grow">
                           <h3 className="font-semibold">{item.name}</h3>

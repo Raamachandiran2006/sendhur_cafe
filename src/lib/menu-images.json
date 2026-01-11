@@ -59,6 +59,90 @@
     {
       "name": "veg pizza",
       "path": "/images/menu/veg-pizza.png"
+    },
+    {
+      "name": "veg-patty-burger",
+      "path": "/images/menu/veg-patty-burger.webp"
+    },
+    {
+      "name": "veg-tower-burger",
+      "path": "/images/menu/veg-tower-burger.webp"
+    },
+    {
+      "name": "bbq-veg-patty-burger",
+      "path": "/images/menu/bbq-veg-patty-burger.webp"
+    },
+    {
+      "name": "paneer-burger",
+      "path": "/images/menu/paneer-burger.webp"
+    },
+    {
+      "name": "chicken-patty-burger",
+      "path": "/images/menu/chicken-patty-burger.webp"
+    },
+    {
+      "name": "chicken-tower-burger",
+      "path": "/images/menu/chicken-tower-burger.webp"
+    },
+    {
+      "name": "crispy-chicken-burger",
+      "path": "/images/menu/crispy-chicken-burger.webp"
+    },
+    {
+      "name": "egg-burger",
+      "path": "/images/menu/egg-burger.webp"
+    },
+    {
+      "name": "chicken-sandwich",
+      "path": "/images/menu/chicken-sandwich.webp"
+    },
+    {
+      "name": "peri-peri-chicken-sandwich",
+      "path": "/images/menu/peri-peri-chicken-sandwich.webp"
+    },
+    {
+      "name": "egg-and-cheese-sandwich",
+      "path": "/images/menu/egg-and-cheese-sandwich.webp"
+    },
+    {
+      "name": "egg-and-chicken-sandwich",
+      "path": "/images/menu/egg-and-chicken-sandwich.webp"
+    },
+    {
+      "name": "veg-sandwich",
+      "path": "/images/menu/veg-sandwich.webp"
+    },
+    {
+      "name": "chocolate-sandwich",
+      "path": "/images/menu/chocolate-sandwich.webp"
+    },
+    {
+      "name": "corn-and-capsicum-sandwich",
+      "path": "/images/menu/corn-and-capsicum-sandwich.webp"
+    },
+    {
+      "name": "corn-and-garlic-sandwich",
+      "path": "/images/menu/corn-and-garlic-sandwich.webp"
+    },
+    {
+      "name": "chilli-cheese-sandwich",
+      "path": "/images/menu/chilli-cheese-sandwich.webp"
+    },
+    {
+      "name": "paneer-sandwich",
+      "path": "/images/menu/paneer-sandwich.webp"
+    },
+    {
+      "name": "peri-peri-paneer-sandwich",
+      "path": "/images/menu/peri-peri-paneer-sandwich.webp"
+    },
+    {
+      "name": "veg-and-cheese-sandwich",
+      "path": "/images/menu/veg-and-cheese-sandwich.webp"
+    },
+    {
+      "name": "tandoori-paneer-sandwich",
+      "path": "/images/menu/tandoori-paneer-sandwich.webp"
     }
   ]
 }

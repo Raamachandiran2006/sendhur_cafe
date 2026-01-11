@@ -34,7 +34,7 @@ export default function RootLayout({
         />
         <meta name="theme-color" content="#FF7043" />
       </head>
-      <body className="font-body antialiased">
+      <body className="font-body antialiased no-scrollbar">
         <PWAProvider>
           <PwaRegistry />
           <FirebaseClientProvider>

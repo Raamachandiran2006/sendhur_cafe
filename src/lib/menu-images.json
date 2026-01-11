@@ -10,11 +10,11 @@
     },
     {
       "name": "cheese pizza",
-      "path": "/images/menu/cheese-pizza.png"
+      "path": "/images/menu/cheese-pizza.jpg"
     },
     {
       "name": "chicken and paneer pizza",
-      "path": "/images/menu/chicken-paneer-pizza.webp"
+      "path": "/images/menu/chicken-and-paneer-pizza.webp"
     },
     {
       "name": "chicken pizza",
@@ -26,7 +26,7 @@
     },
     {
       "name": "corn and capsicum pizza",
-      "path": "/images/menu/corn-capsicum-pizza.webp"
+      "path": "/images/menu/corn-and-capsicum-pizza.webp"
     },
     {
       "name": "margherita pizza",
@@ -54,7 +54,7 @@
     },
     {
       "name": "tomato and sweet corn pizza",
-      "path": "/images/menu/tomato-sweet-corn-pizza.png"
+      "path": "/images/menu/tomato-and-sweet-corn.png"
     },
     {
       "name": "veg pizza",

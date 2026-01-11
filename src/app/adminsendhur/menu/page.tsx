@@ -78,6 +78,7 @@ const formSchema = z.object({
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
   category: z.string().min(1, 'Please select a category.'),
   imageUrl: z.string().optional(),
+  order: z.coerce.number().min(0, 'Order must be a positive number.'),
 });
 
 type MenuItemFormValues = z.infer<typeof formSchema>;
@@ -104,6 +105,7 @@ export default function AdminMenuPage() {
       price: 0,
       category: '',
       imageUrl: '',
+      order: 0,
     },
   });
   
@@ -117,7 +119,7 @@ export default function AdminMenuPage() {
 
   useEffect(() => {
     if (!db) return;
-    const itemsQuery = collection(db, 'menu_items');
+    const itemsQuery = query(collection(db, 'menu_items'), orderBy('order'));
     const itemsUnsubscribe = onSnapshot(
       itemsQuery,
       (querySnapshot) => {
@@ -175,10 +177,11 @@ export default function AdminMenuPage() {
         price: editingItem.price,
         category: editingItem.category,
         imageUrl: editingItem.imageUrl || '',
+        order: editingItem.order || 0,
       });
       setIsItemDialogOpen(true);
     } else {
-      form.reset({ name: '', price: 0, category: '', imageUrl: '' });
+      form.reset({ name: '', price: 0, category: '', imageUrl: '', order: 0 });
     }
   }, [editingItem, form]);
 
@@ -266,6 +269,7 @@ export default function AdminMenuPage() {
         price: values.price,
         category: values.category,
         imageUrl: values.imageUrl || '',
+        order: values.order,
       };
 
       if (editingItem) {
@@ -398,6 +402,7 @@ export default function AdminMenuPage() {
                           </TableHead>
                           <TableHead>Name</TableHead>
                           <TableHead>Category</TableHead>
+                          <TableHead>Order</TableHead>
                           <TableHead className="text-right">Price</TableHead>
                           <TableHead><span className="sr-only">Actions</span></TableHead>
                       </TableRow>
@@ -405,11 +410,11 @@ export default function AdminMenuPage() {
                   <TableBody>
                       {loading ? (
                           <TableRow>
-                              <TableCell colSpan={5} className="text-center">Loading...</TableCell>
+                              <TableCell colSpan={6} className="text-center">Loading...</TableCell>
                           </TableRow>
                       ) : filteredMenuItems.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={5} className="text-center">
+                            <TableCell colSpan={6} className="text-center">
                               {filterCategory === 'all' ? 'No items in the menu yet.' : `No items in category "${filterCategory}".`}
                             </TableCell>
                           </TableRow>
@@ -424,6 +429,7 @@ export default function AdminMenuPage() {
                               </TableCell>
                               <TableCell className="font-medium">{item.name}</TableCell>
                               <TableCell>{item.category}</TableCell>
+                              <TableCell>{item.order}</TableCell>
                               <TableCell className="text-right">Rs.{item.price.toFixed(2)}</TableCell>
                               <TableCell className="text-right">
                                 <DropdownMenu>
@@ -506,6 +512,19 @@ export default function AdminMenuPage() {
                     <FormLabel>Price</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="order"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Order Number</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="1" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

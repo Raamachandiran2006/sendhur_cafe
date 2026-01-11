@@ -12,6 +12,7 @@ export interface MenuItemType {
   price: number;
   category: string;
   imageUrl: string;
+  order: number;
 }
 
 export interface CartItemType extends MenuItemType {

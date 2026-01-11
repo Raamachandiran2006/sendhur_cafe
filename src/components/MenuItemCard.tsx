@@ -51,7 +51,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
           </CardDescription>
         </div>
       </CardHeader>
-      <CardFooter className="p-2 pt-0 md:p-4 md:pt-0">
+      <CardFooter className="px-2 pb-2 pt-0 md:px-4 md:pb-4">
         {cartItem ? (
           <div className="w-full">
              <div className="flex justify-center">

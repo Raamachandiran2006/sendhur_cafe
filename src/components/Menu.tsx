@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
 import { usePWA } from '@/context/PWAProvider';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function Menu() {
   const db = useFirestore();
@@ -38,7 +39,9 @@ export default function Menu() {
       const items: MenuItemType[] = [];
       snapshot.forEach((doc) => {
         const item = { id: doc.id, ...(doc.data() as any) };
-        items.push(item);
+        if (item.isAvailable) {
+          items.push(item);
+        }
       });
       setMenuData(items);
       if (categories.length > 0) {
@@ -121,10 +124,12 @@ export default function Menu() {
       </div>
 
       <div className="sticky top-0 z-30 bg-background/95 py-2 mb-8">
-        <div className="flex h-8 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground w-full">
-            <Button variant="ghost" className="flex-1 items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">Offers</Button>
-            <Button className="flex-1 items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">Menu</Button>
-        </div>
+        <Tabs defaultValue="menu" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 h-8">
+            <TabsTrigger value="offers">Offers</TabsTrigger>
+            <TabsTrigger value="menu">Menu</TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       <div className="space-y-12">

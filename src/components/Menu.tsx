@@ -1,20 +1,20 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { collection, onSnapshot, query, orderBy, where } from 'firebase/firestore';
-import type { MenuItemType, CategoryType } from '@/lib/types';
+import { collection, onSnapshot, query, orderBy, where, doc, getDoc } from 'firebase/firestore';
+import type { MenuItemType, CategoryType, ChargesType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
-import { Instagram, MapPin, Phone, Download } from 'lucide-react';
+import { Instagram, MapPin, Phone, Download, Clock } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
   CarouselPrevious,
+  CarouselNext,
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
 import { usePWA } from '@/context/PWAProvider';
@@ -33,6 +33,7 @@ export default function Menu() {
   const categoryRefs = useRef<{[key: string]: HTMLDivElement | null}>({});
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('menu');
+  const [settings, setSettings] = useState<ChargesType | null>(null);
 
   const handleCategoryClick = (categoryName: string) => {
     categoryRefs.current[categoryName]?.scrollIntoView({
@@ -43,6 +44,20 @@ export default function Menu() {
 
   useEffect(() => {
     if (!db) return;
+    
+    async function fetchSettings() {
+        try {
+            const settingsRef = doc(db, 'settings', 'charges');
+            const docSnap = await getDoc(settingsRef);
+            if (docSnap.exists()) {
+                setSettings(docSnap.data() as ChargesType);
+            }
+        } catch (error) {
+            console.error("Failed to fetch settings:", error);
+        }
+    }
+    fetchSettings();
+
     const itemsQuery = query(
       collection(db, 'menu_items'),
       where('isAvailable', '==', true),
@@ -88,6 +103,12 @@ export default function Menu() {
 
   return (
     <section className="container pt-0">
+        {settings?.startTime && settings?.closeTime && (
+            <div className="text-center text-xs sm:text-sm text-muted-foreground p-2 bg-secondary/50 rounded-b-lg flex items-center justify-center gap-2">
+                <Clock className="h-4 w-4" />
+                <span>Delivery available from {settings.startTime} to {settings.closeTime}</span>
+            </div>
+        )}
       <div className="flex items-center text-left py-2">
         <Image src="/logo.png" alt="Sendhur Juice and Snacks Logo" width={80} height={80} className="mr-4" />
         <div className="flex-grow">

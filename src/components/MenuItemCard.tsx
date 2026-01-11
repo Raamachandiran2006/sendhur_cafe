@@ -29,7 +29,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
 
   return (
     <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
-      <CardHeader className="flex-grow p-0">
+      <CardHeader className="p-0">
         <div className="relative aspect-square w-full bg-secondary">
           {item.imageUrl ? (
             <Image
@@ -44,7 +44,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
             </div>
           )}
         </div>
-        <div className="p-2 md:p-4 md:pb-2">
+        <div className="p-2 md:p-4">
           <CardTitle className="font-headline text-sm md:text-base">{item.name}</CardTitle>
           <CardDescription className="text-primary font-bold text-sm md:text-base">
             Rs.{item.price.toFixed(2)}

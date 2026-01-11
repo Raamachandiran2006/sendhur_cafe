@@ -123,9 +123,9 @@ export default function Menu() {
         </h2>
       </div>
 
-      <div className="sticky top-0 z-30 bg-background/95 py-2 mb-8">
-        <Tabs defaultValue="menu" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 h-8">
+      <div className="sticky top-0 z-30 bg-background/95 py-2 mb-8 flex justify-center">
+        <Tabs defaultValue="menu">
+          <TabsList className="h-9">
             <TabsTrigger value="offers">Offers</TabsTrigger>
             <TabsTrigger value="menu">Menu</TabsTrigger>
           </TabsList>

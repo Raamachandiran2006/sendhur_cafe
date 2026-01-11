@@ -306,7 +306,7 @@ export default function AdminMenuPage() {
                 title: 'Category Added',
                 description: `"${newCategory}" has been added.`,
             });
-        } catch (error) => {
+        } catch (error) {
             console.error("Error adding category: ", error);
             toast({
                 variant: 'destructive',

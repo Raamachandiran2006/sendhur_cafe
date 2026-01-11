@@ -18,7 +18,8 @@ import {
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
 import { usePWA } from '@/context/PWAProvider';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Card, CardContent } from './ui/card';
 
 export default function Menu() {
   const db = useFirestore();
@@ -39,6 +40,7 @@ export default function Menu() {
       const items: MenuItemType[] = [];
       snapshot.forEach((doc) => {
         const item = { id: doc.id, ...(doc.data() as any) };
+        // The check for isAvailable is already in the query, but we can keep it here for safety.
         if (item.isAvailable) {
           items.push(item);
         }
@@ -123,63 +125,72 @@ export default function Menu() {
         </h2>
       </div>
 
-      <div className="sticky top-0 z-30 bg-background/95 py-2 mb-8">
-        <Tabs defaultValue="menu" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 h-10">
-            <TabsTrigger value="offers">Offers</TabsTrigger>
-            <TabsTrigger value="menu">Menu</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
+      <Tabs defaultValue="menu" className="w-full">
+        <div className="sticky top-0 z-30 bg-background/95 py-2 mb-4">
+            <TabsList className="grid w-full grid-cols-2 h-10">
+                <TabsTrigger value="offers">Offers</TabsTrigger>
+                <TabsTrigger value="menu">Menu</TabsTrigger>
+            </TabsList>
+        </div>
 
-      <div className="space-y-12">
-        {loading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="space-y-4">
-              <Skeleton className="h-8 w-1/4" />
-              <div className="flex gap-4">
-                {Array.from({ length: 4 }).map((_, j) => (
-                  <div key={j} className="space-y-2">
-                    <Skeleton className="h-32 w-40" />
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-4 w-16" />
-                  </div>
-                ))}
-              </div>
+        <TabsContent value="offers">
+            <Card>
+                <CardContent className="pt-6">
+                    <p className="text-center text-muted-foreground">There are no offers currently available. Please check back later!</p>
+                </CardContent>
+            </Card>
+        </TabsContent>
+        <TabsContent value="menu">
+            <div className="space-y-12">
+                {loading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="space-y-4">
+                    <Skeleton className="h-8 w-1/4" />
+                    <div className="flex gap-4">
+                        {Array.from({ length: 4 }).map((_, j) => (
+                        <div key={j} className="space-y-2">
+                            <Skeleton className="h-32 w-40" />
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-4 w-16" />
+                        </div>
+                        ))}
+                    </div>
+                    </div>
+                ))
+                ) : (
+                itemsByCategory.map(({ category, items }) => (
+                    items.length > 0 && (
+                    <div key={category}>
+                    <h3 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6 font-headline">
+                        {category}
+                    </h3>
+                    <Carousel
+                        opts={{
+                        align: 'start',
+                        loop: false,
+                        dragFree: true,
+                        }}
+                        className="w-full"
+                    >
+                        <CarouselContent>
+                        {items.map((item, index) => (
+                            <CarouselItem key={index} className="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5">
+                            <div className="p-1 h-full">
+                                <MenuItemCard item={item} />
+                            </div>
+                            </CarouselItem>
+                        ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="hidden md:flex" />
+                        <CarouselNext className="hidden md:flex" />
+                    </Carousel>
+                    </div>
+                    )
+                ))
+                )}
             </div>
-          ))
-        ) : (
-          itemsByCategory.map(({ category, items }) => (
-            items.length > 0 && (
-            <div key={category}>
-              <h3 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6 font-headline">
-                {category}
-              </h3>
-              <Carousel
-                opts={{
-                  align: 'start',
-                  loop: false,
-                  dragFree: true,
-                }}
-                className="w-full"
-              >
-                <CarouselContent>
-                  {items.map((item, index) => (
-                    <CarouselItem key={index} className="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5">
-                      <div className="p-1 h-full">
-                        <MenuItemCard item={item} />
-                      </div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious className="hidden md:flex" />
-                <CarouselNext className="hidden md:flex" />
-              </Carousel>
-            </div>
-            )
-          ))
-        )}
-      </div>
+        </TabsContent>
+      </Tabs>
     </section>
   );
 }

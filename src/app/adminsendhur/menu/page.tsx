@@ -95,6 +95,7 @@ export default function AdminMenuPage() {
   const [newCategory, setNewCategory] = useState('');
   const [newCategoryOrder, setNewCategoryOrder] = useState<number | ''>('');
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [filterCategory, setFilterCategory] = useState('all');
 
   const form = useForm<MenuItemFormValues>({
     resolver: zodResolver(formSchema),
@@ -180,10 +181,14 @@ export default function AdminMenuPage() {
       form.reset({ name: '', price: 0, category: '', imageUrl: '' });
     }
   }, [editingItem, form]);
+
+  const filteredMenuItems = menuItems.filter(item => 
+    filterCategory === 'all' || item.category === filterCategory
+  );
   
   const handleToggleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedItems(menuItems.map(item => item.id));
+      setSelectedItems(filteredMenuItems.map(item => item.id));
     } else {
       setSelectedItems([]);
     }
@@ -327,43 +332,58 @@ export default function AdminMenuPage() {
     setIsItemDialogOpen(open);
   };
   
-  const allItemsSelected = selectedItems.length > 0 && selectedItems.length === menuItems.length;
-  const someItemsSelected = selectedItems.length > 0 && selectedItems.length < menuItems.length;
+  const allItemsSelected = selectedItems.length > 0 && selectedItems.length === filteredMenuItems.length;
+  const someItemsSelected = selectedItems.length > 0 && selectedItems.length < filteredMenuItems.length;
 
 
   return (
     <div className="container mx-auto py-8 relative">
       <h1 className="text-3xl font-bold mb-6">Manage Menu</h1>
       <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Current Menu</CardTitle>
-              <CardDescription>A list of all items on your menu.</CardDescription>
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+              <div>
+                <CardTitle>Current Menu</CardTitle>
+                <CardDescription>A list of all items on your menu.</CardDescription>
+              </div>
+              <div className="flex items-center gap-2">
+                <Select value={filterCategory} onValueChange={setFilterCategory}>
+                  <SelectTrigger className="w-full sm:w-[180px]">
+                      <SelectValue placeholder="Filter by category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      {categories.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+                {selectedItems.length > 0 && (
+                  <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                          <Button variant="destructive">
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete ({selectedItems.length})
+                          </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                          <AlertDialogHeader>
+                              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                  This action cannot be undone. This will permanently delete the {selectedItems.length} selected item(s).
+                              </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={handleBulkDelete} className="bg-destructive hover:bg-destructive/90">
+                                  Delete
+                              </AlertDialogAction>
+                          </AlertDialogFooter>
+                      </AlertDialogContent>
+                  </AlertDialog>
+                )}
+              </div>
             </div>
-             {selectedItems.length > 0 && (
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="destructive">
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete ({selectedItems.length})
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete the {selectedItems.length} selected item(s).
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleBulkDelete} className="bg-destructive hover:bg-destructive/90">
-                                Delete
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-            )}
           </CardHeader>
           <CardContent>
               <Table>
@@ -387,11 +407,13 @@ export default function AdminMenuPage() {
                           <TableRow>
                               <TableCell colSpan={5} className="text-center">Loading...</TableCell>
                           </TableRow>
-                      ) : menuItems.length === 0 ? (
+                      ) : filteredMenuItems.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={5} className="text-center">No items in the menu yet.</TableCell>
+                            <TableCell colSpan={5} className="text-center">
+                              {filterCategory === 'all' ? 'No items in the menu yet.' : `No items in category "${filterCategory}".`}
+                            </TableCell>
                           </TableRow>
-                      ) : menuItems.map((item) => (
+                      ) : filteredMenuItems.map((item) => (
                           <TableRow key={item.id} data-state={selectedItems.includes(item.id) && "selected"}>
                               <TableCell>
                                 <Checkbox

@@ -144,7 +144,7 @@ export default function Menu() {
             </TabsList>
             {activeTab === 'menu' && (
                 <div className="py-2">
-                    <ScrollArea className="w-full whitespace-nowrap">
+                    <ScrollArea className="w-full whitespace-nowrap no-scrollbar">
                         <div className="flex w-max space-x-2">
                         {categories.map((category) => (
                             <Button
@@ -156,7 +156,7 @@ export default function Menu() {
                             </Button>
                         ))}
                         </div>
-                        <ScrollBar orientation="horizontal" />
+                        <ScrollBar orientation="horizontal" className="hidden" />
                     </ScrollArea>
                 </div>
             )}

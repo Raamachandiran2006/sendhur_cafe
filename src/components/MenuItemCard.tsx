@@ -7,7 +7,6 @@ import {
   CardDescription,
   CardFooter,
   CardTitle,
-  CardContent,
 } from '@/components/ui/card';
 import { Button } from './ui/button';
 import { useCart } from '@/context/CartProvider';
@@ -30,7 +29,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
 
   return (
     <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
-      <CardHeader className="p-0">
+      <CardHeader className="flex-grow p-0">
         <div className="relative aspect-square w-full bg-secondary">
           {item.imageUrl ? (
             <Image
@@ -52,8 +51,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex-grow p-2 pt-0 md:p-4 md:pt-0" />
-      <CardFooter className="p-2 pt-0 md:p-4 md:pt-0">
+      <CardFooter className="p-2 pt-0 md:p-4 md:pt-0 mt-auto">
         {cartItem ? (
           <div className="w-full">
              <div className="flex justify-center">

@@ -5,12 +5,12 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { getDistanceFromLatLonInKm } from '@/lib/location';
 import type { ChargesType } from '@/lib/types';
-import { Loader2, MapPinOff } from 'lucide-react';
+import { Loader2, MapPinOff, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 
 export default function LocationGate({ children }: { children: React.ReactNode }) {
     const db = useFirestore();
-    const [status, setStatus] = useState<'checking' | 'in_range' | 'out_of_range' | 'permission_denied' | 'error' | 'not_configured'>('checking');
+    const [status, setStatus] = useState<'checking' | 'in_range' | 'out_of_range' | 'permission_denied' | 'error' | 'not_configured' | 'closed'>('checking');
     const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
@@ -19,7 +19,7 @@ export default function LocationGate({ children }: { children: React.ReactNode }
             return;
         };
 
-        const checkLocation = async () => {
+        const checkLocationAndTime = async () => {
             let settings: ChargesType | null = null;
 
             try {
@@ -34,15 +34,42 @@ export default function LocationGate({ children }: { children: React.ReactNode }
                 setStatus('error');
                 return;
             }
+            
+            // Time check
+            if (settings?.startTime && settings?.closeTime) {
+                const now = new Date();
+                const [startHour, startMinute] = settings.startTime.split(':').map(Number);
+                const [closeHour, closeMinute] = settings.closeTime.split(':').map(Number);
+                
+                const startTime = new Date();
+                startTime.setHours(startHour, startMinute, 0, 0);
 
+                const closeTime = new Date();
+                closeTime.setHours(closeHour, closeMinute, 0, 0);
+                
+                // Handle overnight hours
+                if (closeTime < startTime) {
+                    closeTime.setDate(closeTime.getDate() + 1);
+                    if (now < startTime) {
+                        now.setDate(now.getDate() + 1);
+                    }
+                }
+
+                if (now < startTime || now > closeTime) {
+                    setErrorMessage(`We are currently closed. Our delivery hours are from ${settings.startTime} to ${settings.closeTime}.`);
+                    setStatus('closed');
+                    return;
+                }
+            }
+
+
+            // Location check
             if (!settings || !settings.latitude || !settings.longitude || !settings.serviceRadius) {
-                // If the shop location isn't configured, just let everyone in.
                 setStatus('not_configured');
                 return;
             }
 
             if (!navigator.geolocation) {
-                // Geolocation not supported, let them in.
                 setStatus('permission_denied');
                 return;
             }
@@ -61,15 +88,14 @@ export default function LocationGate({ children }: { children: React.ReactNode }
                     }
                 },
                 (error) => {
-                    // User denied permission or an error occurred (including timeout).
                     console.warn(`Geolocation error: ${error.message}`);
                     setStatus('permission_denied');
                 },
-                { timeout: 5000 } // Add a 5-second timeout
+                { timeout: 5000 }
             );
         };
 
-        checkLocation();
+        checkLocationAndTime();
     }, [db]);
 
 
@@ -86,14 +112,17 @@ export default function LocationGate({ children }: { children: React.ReactNode }
         );
     }
     
-    if (status === 'out_of_range' || status === 'error') {
+    if (status === 'out_of_range' || status === 'error' || status === 'closed') {
+        const Icon = status === 'closed' ? Clock : MapPinOff;
+        const title = status === 'out_of_range' ? 'Service Unavailable' : 'We Are Closed';
+
         return (
             <div className="flex items-center justify-center min-h-screen p-4 bg-secondary">
                 <Card className="w-full max-w-md text-center">
                     <CardHeader>
                         <CardTitle className="flex flex-col items-center gap-4">
-                            <MapPinOff className="h-12 w-12 text-destructive" />
-                            <span>Service Unavailable</span>
+                            <Icon className="h-12 w-12 text-destructive" />
+                            <span>{status === 'closed' ? 'We Are Closed' : 'Service Unavailable'}</span>
                         </CardTitle>
                     </CardHeader>
                     <CardContent>

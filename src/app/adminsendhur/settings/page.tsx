@@ -33,6 +33,8 @@ const formSchema = z.object({
   latitude: z.coerce.number().min(-90).max(90, 'Invalid latitude.'),
   longitude: z.coerce.number().min(-180).max(180, 'Invalid longitude.'),
   serviceRadius: z.coerce.number().min(0, 'Service radius must be a positive number.'),
+  startTime: z.string().optional(),
+  closeTime: z.string().optional(),
 });
 
 type SettingsFormValues = z.infer<typeof formSchema>;
@@ -51,6 +53,8 @@ export default function AdminSettingsPage() {
       latitude: 0,
       longitude: 0,
       serviceRadius: 0,
+      startTime: '',
+      closeTime: '',
     },
   });
 
@@ -68,6 +72,8 @@ export default function AdminSettingsPage() {
             latitude: data.latitude || 0,
             longitude: data.longitude || 0,
             serviceRadius: data.serviceRadius || 0,
+            startTime: data.startTime || '',
+            closeTime: data.closeTime || '',
           });
         }
       } catch (error) {
@@ -127,6 +133,39 @@ export default function AdminSettingsPage() {
           ) : (
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <div>
+                  <h3 className="text-lg font-medium mb-2">Delivery Hours</h3>
+                  <div className="space-y-4 rounded-md border p-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="startTime"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Start Time</FormLabel>
+                            <FormControl>
+                              <Input type="time" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="closeTime"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Close Time</FormLabel>
+                            <FormControl>
+                              <Input type="time" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                </div>
                 <div>
                   <h3 className="text-lg font-medium mb-2">Order Charges</h3>
                    <div className="space-y-4 rounded-md border p-4">

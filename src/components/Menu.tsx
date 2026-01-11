@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { collection, onSnapshot, query, orderBy, where } from 'firebase/firestore';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
@@ -20,6 +20,9 @@ import { Skeleton } from './ui/skeleton';
 import { usePWA } from '@/context/PWAProvider';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Card, CardContent } from './ui/card';
+import { cn } from '@/lib/utils';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+
 
 export default function Menu() {
   const db = useFirestore();
@@ -27,7 +30,15 @@ export default function Menu() {
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategoryType[]>([]);
   const { installPrompt, handleInstallClick } = usePWA();
+  const categoryRefs = useRef<{[key: string]: HTMLDivElement | null}>({});
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
+  const handleCategoryClick = (categoryName: string) => {
+    categoryRefs.current[categoryName]?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
 
   useEffect(() => {
     if (!db) return;
@@ -40,7 +51,6 @@ export default function Menu() {
       const items: MenuItemType[] = [];
       snapshot.forEach((doc) => {
         const item = { id: doc.id, ...(doc.data() as any) };
-        // The check for isAvailable is already in the query, but we can keep it here for safety.
         if (item.isAvailable) {
           items.push(item);
         }
@@ -141,6 +151,23 @@ export default function Menu() {
             </Card>
         </TabsContent>
         <TabsContent value="menu">
+            <div className="sticky top-[76px] z-30 bg-background/95 py-2 -mt-4 mb-4">
+                <ScrollArea className="w-full whitespace-nowrap">
+                    <div className="flex w-max space-x-2">
+                    {categories.map((category) => (
+                        <Button
+                            key={category.id}
+                            variant={activeCategory === category.name ? 'default' : 'outline'}
+                            onClick={() => handleCategoryClick(category.name)}
+                        >
+                            {category.name}
+                        </Button>
+                    ))}
+                    </div>
+                    <ScrollBar orientation="horizontal" />
+                </ScrollArea>
+            </div>
+
             <div className="space-y-12">
                 {loading ? (
                 Array.from({ length: 3 }).map((_, i) => (
@@ -160,15 +187,15 @@ export default function Menu() {
                 ) : (
                 itemsByCategory.map(({ category, items }) => (
                     items.length > 0 && (
-                    <div key={category}>
+                    <div key={category} ref={el => categoryRefs.current[category] = el}>
                     <h3 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6 font-headline">
                         {category}
                     </h3>
                     <Carousel
                         opts={{
-                        align: 'start',
-                        loop: false,
-                        dragFree: true,
+                            align: 'start',
+                            loop: false,
+                            dragFree: true,
                         }}
                         className="w-full"
                     >

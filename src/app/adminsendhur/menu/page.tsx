@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import menuImages from '@/lib/menu-images.json';
 import { useFirestore } from '@/firebase';
+import { cn } from '@/lib/utils';
 
 import {
   Card,
@@ -72,12 +73,14 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
   category: z.string().min(1, 'Please select a category.'),
   imageUrl: z.string().optional(),
+  isAvailable: z.boolean().default(true),
 });
 
 type MenuItemFormValues = z.infer<typeof formSchema>;
@@ -104,6 +107,7 @@ export default function AdminMenuPage() {
       price: 0,
       category: '',
       imageUrl: '',
+      isAvailable: true,
     },
   });
   
@@ -123,7 +127,12 @@ export default function AdminMenuPage() {
       (querySnapshot) => {
         const items: MenuItemType[] = [];
         querySnapshot.forEach((doc) => {
-          const item = { id: doc.id, ...(doc.data() as Omit<MenuItemType, 'id'>) };
+          const data = doc.data();
+          const item = { 
+            id: doc.id,
+            isAvailable: data.isAvailable !== false, // Default to true if undefined
+            ...(data as Omit<MenuItemType, 'id' | 'isAvailable'>) 
+          };
           items.push(item);
         });
         setMenuItems(items);
@@ -175,10 +184,11 @@ export default function AdminMenuPage() {
         price: editingItem.price,
         category: editingItem.category,
         imageUrl: editingItem.imageUrl || '',
+        isAvailable: editingItem.isAvailable !== false,
       });
       setIsItemDialogOpen(true);
     } else {
-      form.reset({ name: '', price: 0, category: '', imageUrl: '' });
+      form.reset({ name: '', price: 0, category: '', imageUrl: '', isAvailable: true });
     }
   }, [editingItem, form]);
 
@@ -210,6 +220,26 @@ export default function AdminMenuPage() {
     setEditingItem(null);
     setIsItemDialogOpen(true);
   };
+  
+  const handleAvailabilityToggle = async (itemId: string, newAvailability: boolean) => {
+      if (!db) return;
+      const itemRef = doc(db, 'menu_items', itemId);
+      try {
+          await updateDoc(itemRef, { isAvailable: newAvailability });
+          toast({
+            title: 'Availability Updated',
+            description: `Item visibility has been changed.`,
+          });
+      } catch (error) {
+          console.error("Error updating availability: ", error);
+          toast({
+              variant: 'destructive',
+              title: 'Update Failed',
+              description: 'Could not update the item availability.',
+          });
+      }
+  };
+
 
   const handleDeleteItem = async (itemId: string) => {
     if (!db) return;
@@ -266,6 +296,7 @@ export default function AdminMenuPage() {
         price: values.price,
         category: values.category,
         imageUrl: values.imageUrl || '',
+        isAvailable: values.isAvailable,
       };
 
       if (editingItem) {
@@ -400,6 +431,7 @@ export default function AdminMenuPage() {
                           </TableHead>
                           <TableHead>Name</TableHead>
                           <TableHead>Category</TableHead>
+                          <TableHead>Availability</TableHead>
                           <TableHead className="text-right">Price</TableHead>
                           <TableHead><span className="sr-only">Actions</span></TableHead>
                       </TableRow>
@@ -407,16 +439,16 @@ export default function AdminMenuPage() {
                   <TableBody>
                       {loading ? (
                           <TableRow>
-                              <TableCell colSpan={5} className="text-center">Loading...</TableCell>
+                              <TableCell colSpan={6} className="text-center">Loading...</TableCell>
                           </TableRow>
                       ) : filteredMenuItems.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={5} className="text-center">
+                            <TableCell colSpan={6} className="text-center">
                               {filterCategory === 'all' ? 'No items in the menu yet.' : `No items in category "${filterCategory}".`}
                             </TableCell>
                           </TableRow>
                       ) : filteredMenuItems.map((item) => (
-                          <TableRow key={item.id} data-state={selectedItems.includes(item.id) && "selected"}>
+                          <TableRow key={item.id} data-state={selectedItems.includes(item.id) && "selected"} className={cn(!item.isAvailable && 'bg-muted/50')}>
                               <TableCell>
                                 <Checkbox
                                   checked={selectedItems.includes(item.id)}
@@ -426,6 +458,13 @@ export default function AdminMenuPage() {
                               </TableCell>
                               <TableCell className="font-medium">{item.name}</TableCell>
                               <TableCell>{item.category}</TableCell>
+                              <TableCell>
+                                <Switch
+                                    checked={item.isAvailable}
+                                    onCheckedChange={(checked) => handleAvailabilityToggle(item.id, checked)}
+                                    aria-label="Toggle item availability"
+                                />
+                              </TableCell>
                               <TableCell className="text-right">Rs.{item.price.toFixed(2)}</TableCell>
                               <TableCell className="text-right">
                                 <DropdownMenu>
@@ -570,6 +609,26 @@ export default function AdminMenuPage() {
                   </FormItem>
                 )}
               />
+                <FormField
+                control={form.control}
+                name="isAvailable"
+                render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                        <FormLabel>Available</FormLabel>
+                        <FormDescription>
+                        Is this item available for customers to order?
+                        </FormDescription>
+                    </div>
+                    <FormControl>
+                        <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        />
+                    </FormControl>
+                    </FormItem>
+                )}
+                />
               <DialogFooter>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting && (

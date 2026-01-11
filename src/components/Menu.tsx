@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, where } from 'firebase/firestore';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import MenuItemCard from './MenuItemCard';
 import { Button } from './ui/button';
@@ -29,7 +29,11 @@ export default function Menu() {
 
   useEffect(() => {
     if (!db) return;
-    const itemsQuery = query(collection(db, 'menu_items'), orderBy('createdAt', 'asc'));
+    const itemsQuery = query(
+      collection(db, 'menu_items'),
+      where('isAvailable', '==', true),
+      orderBy('createdAt', 'asc')
+    );
     const itemsUnsubscribe = onSnapshot(itemsQuery, (snapshot) => {
       const items: MenuItemType[] = [];
       snapshot.forEach((doc) => {

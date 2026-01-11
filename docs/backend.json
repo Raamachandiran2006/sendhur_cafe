@@ -85,6 +85,10 @@
           "type": "string",
           "description": "URL of the image for the menu item.",
           "format": "uri"
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "description": "Indicates if the menu item is available for purchase."
         }
       },
       "required": [

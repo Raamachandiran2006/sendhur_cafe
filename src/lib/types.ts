@@ -13,6 +13,7 @@ export interface MenuItemType {
   category: string;
   imageUrl: string;
   createdAt?: Timestamp;
+  isAvailable?: boolean;
 }
 
 export interface CartItemType extends MenuItemType {

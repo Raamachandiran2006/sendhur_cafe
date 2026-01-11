@@ -101,7 +101,7 @@ export default function Menu() {
         </div>
       )}
 
-      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden h-16 sm:h-32 md:h-36 flex items-center">
+      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden h-14 flex items-center">
         <div className="absolute inset-0 z-0">
             <span className="absolute top-[10%] left-[5%] text-lg sm:text-2xl opacity-20">🍕</span>
             <span className="absolute top-[20%] left-[80%] text-xl sm:text-4xl opacity-20">🍕</span>
@@ -111,7 +111,7 @@ export default function Menu() {
             <span className="absolute top-[90%] left-[50%] text-lg sm:text-3xl opacity-20">🍕</span>
             <span className="absolute top-[5%] left-[95%] text-lg sm:text-2xl opacity-20">🍕</span>
         </div>
-        <h2 className="relative z-10 text-lg sm:text-xl font-bold tracking-tight font-headline p-2 sm:p-4 text-left">
+        <h2 className="relative z-10 text-base sm:text-xl font-bold tracking-tight font-headline p-2 sm:p-4 text-left">
           Pizza, Burger &amp; Fresh Juice Home Delivery in Chinnasalem<MapPin className="inline-block ml-2 h-5 w-5 sm:h-6 sm:w-6" />
         </h2>
       </div>
@@ -150,6 +150,7 @@ export default function Menu() {
                 opts={{
                   align: 'start',
                   loop: false,
+                  dragFree: true,
                 }}
                 className="w-full"
               >

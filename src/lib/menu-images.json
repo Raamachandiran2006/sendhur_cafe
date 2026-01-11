@@ -143,6 +143,262 @@
     {
       "name": "tandoori-paneer-sandwich",
       "path": "/images/menu/tandoori-paneer-sandwich.webp"
+    },
+    {
+      "name": "crunchy-chicken-1pcs",
+      "path": "/images/menu/crunchy-chicken-1pcs.webp"
+    },
+    {
+      "name": "crunchy-chicken-2pcs",
+      "path": "/images/menu/crunchy-chicken-2pcs.webp"
+    },
+    {
+      "name": "chicken-wings-4pcs",
+      "path": "/images/menu/chicken-wings-4pcs.webp"
+    },
+    {
+      "name": "peri-peri-chicken-wings-4pcs",
+      "path": "/images/menu/peri-peri-chicken-wings-4pcs.webp"
+    },
+    {
+      "name": "chicken-popcorn-10-pcs",
+      "path": "/images/menu/chicken-popcorn-10-pcs.webp"
+    },
+    {
+      "name": "chicken-strips-3pcs",
+      "path": "/images/menu/chicken-strips-3pcs.webp"
+    },
+    {
+      "name": "chicken-lolipop-4pcs",
+      "path": "/images/menu/chicken-lolipop-4pcs.webp"
+    },
+    {
+      "name": "bread-omelet",
+      "path": "/images/menu/bread-omelet.webp"
+    },
+    {
+      "name": "cheese-bread-omelet",
+      "path": "/images/menu/cheese-bread-omelet.webp"
+    },
+    {
+      "name": "fish-finger",
+      "path": "/images/menu/fish-finger.webp"
+    },
+    {
+      "name": "crab-lollipop",
+      "path": "/images/menu/crab-lollipop.webp"
+    },
+    {
+      "name": "chicken-momos",
+      "path": "/images/menu/chicken-momos.webp"
+    },
+    {
+      "name": "chicken-nuggets",
+      "path": "/images/menu/chicken-nuggets.webp"
+    },
+    {
+      "name": "chicken-roll",
+      "path": "/images/menu/chicken-roll.webp"
+    },
+    {
+      "name": "french-fries",
+      "path": "/images/menu/french-fries.webp"
+    },
+    {
+      "name": "peri-peri-french-fries",
+      "path": "/images/menu/peri-peri-french-fries.webp"
+    },
+    {
+      "name": "veg-nuggets",
+      "path": "/images/menu/veg-nuggets.webp"
+    },
+    {
+      "name": "smileys",
+      "path": "/images/menu/smileys.webp"
+    },
+    {
+      "name": "veg-momos",
+      "path": "/images/menu/veg-momos.webp"
+    },
+    {
+      "name": "veg-roll",
+      "path": "/images/menu/veg-roll.webp"
+    },
+    {
+      "name": "paneer-momos",
+      "path": "/images/menu/paneer-momos.webp"
+    },
+    {
+      "name": "corn-momos",
+      "path": "/images/menu/corn-momos.webp"
+    },
+    {
+      "name": "paneer-roll",
+      "path": "/images/menu/paneer-roll.webp"
+    },
+    {
+      "name": "mint-mojito",
+      "path": "/images/menu/mint-mojito.webp"
+    },
+    {
+      "name": "blue-mojito",
+      "path": "/images/menu/blue-mojito.webp"
+    },
+    {
+      "name": "green-apple-mojito",
+      "path": "/images/menu/green-apple-mojito.webp"
+    },
+    {
+      "name": "strawberry-mojito",
+      "path": "/images/menu/strawberry-mojito.webp"
+    },
+    {
+      "name": "black-current-mojito",
+      "path": "/images/menu/black-current-mojito.webp"
+    },
+    {
+      "name": "blueberry-mojito",
+      "path": "/images/menu/blueberry-mojito.webp"
+    },
+    {
+      "name": "brownie-with-icecream",
+      "path": "/images/menu/brownie-with-icecream.webp"
+    },
+    {
+      "name": "brownie-with-toppings",
+      "path": "/images/menu/brownie-with-toppings.webp"
+    },
+    {
+      "name": "brownie",
+      "path": "/images/menu/brownie.webp"
+    },
+    {
+      "name": "choco-lava",
+      "path": "/images/menu/choco-lava.webp"
+    },
+    {
+      "name": "cold-coffee",
+      "path": "/images/menu/cold-coffee.webp"
+    },
+    {
+      "name": "vanilla-milkshake",
+      "path": "/images/menu/vanilla-milkshake.webp"
+    },
+    {
+      "name": "chocolate-milkshake",
+      "path": "/images/menu/chocolate-milkshake.webp"
+    },
+    {
+      "name": "strawberry-milkshake",
+      "path": "/images/menu/strawberry-milkshake.webp"
+    },
+    {
+      "name": "butterscotch-milkshake",
+      "path": "/images/menu/butterscotch-milkshake.webp"
+    },
+    {
+      "name": "black-current-milkshake",
+      "path": "/images/menu/black-current-milkshake.webp"
+    },
+    {
+      "name": "blueberry-milkshake",
+      "path": "/images/menu/blueberry-milkshake.webp"
+    },
+    {
+      "name": "mango-milkshake",
+      "path": "/images/menu/mango-milkshake.webp"
+    },
+    {
+      "name": "choco-kitkat-milkshake",
+      "path": "/images/menu/choco-kitkat-milkshake.webp"
+    },
+    {
+      "name": "choco-oreo-milkshake",
+      "path": "/images/menu/choco-oreo-milkshake.webp"
+    },
+    {
+      "name": "brownie-milkshake",
+      "path": "/images/menu/brownie-milkshake.webp"
+    },
+    {
+      "name": "dates-milkshake",
+      "path": "/images/menu/dates-milkshake.webp"
+    },
+    {
+      "name": "pista-milkshake",
+      "path": "/images/menu/pista-milkshake.webp"
+    },
+    {
+      "name": "caramel-cold-coffee",
+      "path": "/images/menu/caramel-cold-coffee.webp"
+    },
+    {
+      "name": "athi",
+      "path": "/images/menu/athi.webp"
+    },
+    {
+      "name": "kiwi",
+      "path": "/images/menu/kiwi.webp"
+    },
+    {
+      "name": "saathukudi",
+      "path": "/images/menu/saathukudi.webp"
+    },
+    {
+      "name": "orange",
+      "path": "/images/menu/orange.webp"
+    },
+    {
+      "name": "watermelon",
+      "path": "/images/menu/watermelon.webp"
+    },
+    {
+      "name": "pomegranate",
+      "path": "/images/menu/pomegranate.webp"
+    },
+    {
+      "name": "apple",
+      "path": "/images/menu/apple.webp"
+    },
+    {
+      "name": "pineapple",
+      "path": "/images/menu/pineapple.webp"
+    },
+    {
+      "name": "mulam",
+      "path": "/images/menu/mulam.webp"
+    },
+    {
+      "name": "lemon-mint",
+      "path": "/images/menu/lemon-mint.webp"
+    },
+    {
+      "name": "amla",
+      "path": "/images/menu/amla.webp"
+    },
+    {
+      "name": "grapes",
+      "path": "/images/menu/grapes.webp"
+    },
+    {
+      "name": "sapota",
+      "path": "/images/menu/sapota.webp"
+    },
+    {
+      "name": "red-banana",
+      "path": "/images/menu/red-banana.webp"
+    },
+    {
+      "name": "rose-milk",
+      "path": "/images/menu/rose-milk.webp"
+    },
+    {
+      "name": "badam-milk",
+      "path": "/images/menu/badam-milk.webp"
+    },
+    {
+      "name": "dates",
+      "path": "/images/menu/dates.webp"
     }
   ]
 }

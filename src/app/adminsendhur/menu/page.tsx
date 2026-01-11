@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query, FirestoreError } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query, FirestoreError, writeBatch } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import menuImages from '@/lib/menu-images.json';
@@ -71,6 +71,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -93,6 +94,7 @@ export default function AdminMenuPage() {
   const [isAddCategoryDialogOpen, setIsAddCategoryDialogOpen] = useState(false);
   const [newCategory, setNewCategory] = useState('');
   const [newCategoryOrder, setNewCategoryOrder] = useState<number | ''>('');
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
 
   const form = useForm<MenuItemFormValues>({
     resolver: zodResolver(formSchema),
@@ -178,6 +180,22 @@ export default function AdminMenuPage() {
       form.reset({ name: '', price: 0, category: '', imageUrl: '' });
     }
   }, [editingItem, form]);
+  
+  const handleToggleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedItems(menuItems.map(item => item.id));
+    } else {
+      setSelectedItems([]);
+    }
+  };
+
+  const handleToggleSelectItem = (itemId: string, checked: boolean) => {
+    if (checked) {
+      setSelectedItems(prev => [...prev, itemId]);
+    } else {
+      setSelectedItems(prev => prev.filter(id => id !== itemId));
+    }
+  };
 
   const handleEditClick = (item: MenuItemType) => {
     setEditingItem(item);
@@ -204,6 +222,32 @@ export default function AdminMenuPage() {
             title: 'Uh oh! Something went wrong.',
             description: 'Could not delete the item.',
         });
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (!db || selectedItems.length === 0) return;
+    
+    const batch = writeBatch(db);
+    selectedItems.forEach(id => {
+      const itemRef = doc(db, 'menu_items', id);
+      batch.delete(itemRef);
+    });
+
+    try {
+      await batch.commit();
+      toast({
+        title: 'Items Deleted',
+        description: `${selectedItems.length} item(s) have been successfully deleted.`,
+      });
+      setSelectedItems([]); // Clear selection after deletion
+    } catch (error) {
+      console.error("Error bulk deleting items: ", error);
+      toast({
+        variant: 'destructive',
+        title: 'Bulk Delete Failed',
+        description: 'Could not delete the selected items.',
+      });
     }
   };
 
@@ -262,7 +306,7 @@ export default function AdminMenuPage() {
                 title: 'Category Added',
                 description: `"${newCategory}" has been added.`,
             });
-        } catch (error) {
+        } catch (error) => {
             console.error("Error adding category: ", error);
             toast({
                 variant: 'destructive',
@@ -282,19 +326,56 @@ export default function AdminMenuPage() {
     }
     setIsItemDialogOpen(open);
   };
+  
+  const allItemsSelected = selectedItems.length > 0 && selectedItems.length === menuItems.length;
+  const someItemsSelected = selectedItems.length > 0 && selectedItems.length < menuItems.length;
+
 
   return (
     <div className="container mx-auto py-8 relative">
       <h1 className="text-3xl font-bold mb-6">Manage Menu</h1>
       <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
               <CardTitle>Current Menu</CardTitle>
               <CardDescription>A list of all items on your menu.</CardDescription>
+            </div>
+             {selectedItems.length > 0 && (
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive">
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete ({selectedItems.length})
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the {selectedItems.length} selected item(s).
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleBulkDelete} className="bg-destructive hover:bg-destructive/90">
+                                Delete
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            )}
           </CardHeader>
           <CardContent>
               <Table>
                   <TableHeader>
                       <TableRow>
+                          <TableHead className="w-[50px]">
+                            <Checkbox 
+                              checked={allItemsSelected}
+                              onCheckedChange={handleToggleSelectAll}
+                              aria-label="Select all"
+                            />
+                          </TableHead>
                           <TableHead>Name</TableHead>
                           <TableHead>Category</TableHead>
                           <TableHead className="text-right">Price</TableHead>
@@ -304,14 +385,21 @@ export default function AdminMenuPage() {
                   <TableBody>
                       {loading ? (
                           <TableRow>
-                              <TableCell colSpan={4} className="text-center">Loading...</TableCell>
+                              <TableCell colSpan={5} className="text-center">Loading...</TableCell>
                           </TableRow>
                       ) : menuItems.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={4} className="text-center">No items in the menu yet.</TableCell>
+                            <TableCell colSpan={5} className="text-center">No items in the menu yet.</TableCell>
                           </TableRow>
                       ) : menuItems.map((item) => (
-                          <TableRow key={item.id}>
+                          <TableRow key={item.id} data-state={selectedItems.includes(item.id) && "selected"}>
+                              <TableCell>
+                                <Checkbox
+                                  checked={selectedItems.includes(item.id)}
+                                  onCheckedChange={(checked) => handleToggleSelectItem(item.id, !!checked)}
+                                  aria-label={`Select ${item.name}`}
+                                />
+                              </TableCell>
                               <TableCell className="font-medium">{item.name}</TableCell>
                               <TableCell>{item.category}</TableCell>
                               <TableCell className="text-right">Rs.{item.price.toFixed(2)}</TableCell>

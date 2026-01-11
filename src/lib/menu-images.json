@@ -2,63 +2,63 @@
   "images": [
     {
       "name": "bbq chicken pizza",
-      "path": "/images/menu/bbq chicken pizza.jpg"
+      "path": "/images/menu/bbq-chicken-pizza.jpg"
     },
     {
       "name": "bbq paneer pizza",
-      "path": "/images/menu/bbq paneer pizza.png"
+      "path": "/images/menu/bbq-paneer-pizza.png"
     },
     {
-      "name":"cheese pizza",
-      "path":"/images/menu/cheese pizza.jpg"
+      "name": "cheese pizza",
+      "path": "/images/menu/cheese-pizza.png"
     },
     {
-      "name":"chicken and paneer pizza",
-      "path":"/images/menu/chicken and paneer pizza.webp"
+      "name": "chicken and paneer pizza",
+      "path": "/images/menu/chicken-paneer-pizza.webp"
     },
     {
-      "name":"chicken pizza",
-      "path":"/images/menu/chicken pizza.jpg"
+      "name": "chicken pizza",
+      "path": "/images/menu/chicken-pizza.jpg"
     },
     {
-      "name":"classic corn pizza",
-      "path":"/images/menu/classic corn pizza.png"
+      "name": "classic corn pizza",
+      "path": "/images/menu/classic-corn-pizza.png"
     },
     {
-      "name":"corn and capsicum pizza",
-      "path":"/images/menu/corn and capsicum pizza.webp"
+      "name": "corn and capsicum pizza",
+      "path": "/images/menu/corn-capsicum-pizza.webp"
     },
     {
-      "name":"margherita pizza",
-      "path":"/images/menu/margherita pizz.png"
+      "name": "margherita pizza",
+      "path": "/images/menu/margherita-pizza.png"
     },
     {
-      "name":"mushroom delight pizza",
-      "path":"/images/menu/mushroom delight pizza.png"
+      "name": "mushroom delight pizza",
+      "path": "/images/menu/mushroom-delight-pizza.png"
     },
     {
-      "name":"peri peri chicken pizza",
-      "path":"/images/menu/peri peri chicken pizza.png"
+      "name": "peri peri chicken pizza",
+      "path": "/images/menu/peri-peri-chicken-pizza.png"
     },
     {
-      "name":"peri peri paneer pizza",
-      "path":"/images/menu/peri peri paneer pizza.png"
+      "name": "peri peri paneer pizza",
+      "path": "/images/menu/peri-peri-paneer-pizza.png"
     },
     {
-      "name":"spicy paneer pizza",
-      "path":"/images/menu/spicy paneer pizza.png"
+      "name": "spicy paneer pizza",
+      "path": "/images/menu/spicy-paneer-pizza.png"
     },
     {
-      "name":"tandoori chicken pizza",
-      "path":"/images/menu/tandoori chicken pizza.webp"
+      "name": "tandoori chicken pizza",
+      "path": "/images/menu/tandoori-chicken-pizza.webp"
     },
     {
-      "name":"tomato and sweet corn",
-      "path":"/images/menu/tomato and sweet corn.png"
+      "name": "tomato and sweet corn pizza",
+      "path": "/images/menu/tomato-sweet-corn-pizza.png"
     },
     {
-      "name":"veg pizza",
-      "path":"/images/menu/veg pizza.png"
+      "name": "veg pizza",
+      "path": "/images/menu/veg-pizza.png"
     }
   ]
 }

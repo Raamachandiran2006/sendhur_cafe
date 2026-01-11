@@ -1,15 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { getDistanceFromLatLonInKm } from '@/lib/location';
 import type { ChargesType } from '@/lib/types';
 import { Loader2, MapPinOff, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { useCart } from '@/context/CartProvider';
 
 export default function LocationGate({ children }: { children: React.ReactNode }) {
     const db = useFirestore();
+    const { setIsShopOpen, setDeliveryHours } = useCart();
     const [status, setStatus] = useState<'checking' | 'in_range' | 'out_of_range' | 'permission_denied' | 'error' | 'not_configured' | 'closed'>('checking');
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -37,6 +39,7 @@ export default function LocationGate({ children }: { children: React.ReactNode }
             
             // Time check
             if (settings?.startTime && settings?.closeTime) {
+                 setDeliveryHours({ start: settings.startTime, end: settings.closeTime });
                 const now = new Date();
                 const [startHour, startMinute] = settings.startTime.split(':').map(Number);
                 const [closeHour, closeMinute] = settings.closeTime.split(':').map(Number);
@@ -49,17 +52,27 @@ export default function LocationGate({ children }: { children: React.ReactNode }
                 
                 // Handle overnight hours
                 if (closeTime < startTime) {
-                    closeTime.setDate(closeTime.getDate() + 1);
-                    if (now < startTime) {
-                        now.setDate(now.getDate() + 1);
+                    if (now < startTime) { // e.g. it's 2am, start time is 10am
+                        // In this case, we check against yesterday's closing time
+                        const previousCloseTime = new Date(closeTime);
+                        previousCloseTime.setDate(previousCloseTime.getDate() - 1);
+                        if (now < previousCloseTime) { // e.g. it's 2am, previous close was 1am. Store is closed.
+                           //
+                        } else { // e.g. it's 2am, previous close was 3am. Store is open.
+                           startTime.setDate(startTime.getDate() - 1); // Adjust start time for correct range check
+                        }
+                    } else { // e.g. it's 11pm, start is 10pm, close is 3am
+                         closeTime.setDate(closeTime.getDate() + 1); // Close time is on the next day
                     }
                 }
 
                 if (now < startTime || now > closeTime) {
-                    setErrorMessage(`We are currently closed. Our delivery hours are from ${settings.startTime} to ${settings.closeTime}.`);
-                    setStatus('closed');
-                    return;
+                    setIsShopOpen(false);
+                } else {
+                    setIsShopOpen(true);
                 }
+            } else {
+                setIsShopOpen(true); // Default to open if not configured
             }
 
 
@@ -96,10 +109,10 @@ export default function LocationGate({ children }: { children: React.ReactNode }
         };
 
         checkLocationAndTime();
-    }, [db]);
+    }, [db, setIsShopOpen, setDeliveryHours]);
 
 
-    if (status === 'in_range' || status === 'permission_denied' || status === 'not_configured') {
+    if (status === 'in_range' || status === 'permission_denied' || status === 'not_configured' || status === 'closed') {
         return <>{children}</>;
     }
 
@@ -112,7 +125,7 @@ export default function LocationGate({ children }: { children: React.ReactNode }
         );
     }
     
-    if (status === 'out_of_range' || status === 'error' || status === 'closed') {
+    if (status === 'out_of_range' || status === 'error') {
         const Icon = status === 'closed' ? Clock : MapPinOff;
         const title = status === 'out_of_range' ? 'Service Unavailable' : 'We Are Closed';
 

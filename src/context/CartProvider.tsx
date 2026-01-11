@@ -4,6 +4,11 @@ import React, { createContext, useContext, useState, useMemo } from 'react';
 import type { CartItemType, MenuItemType } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
+interface DeliveryHours {
+  start: string;
+  end: string;
+}
+
 interface CartContextType {
   cartItems: CartItemType[];
   addToCart: (item: MenuItemType, quantity: number) => void;
@@ -15,6 +20,10 @@ interface CartContextType {
   isConfirmationVisible: boolean;
   showConfirmation: () => void;
   hideConfirmation: () => void;
+  isShopOpen: boolean;
+  setIsShopOpen: (isOpen: boolean) => void;
+  deliveryHours: DeliveryHours | null;
+  setDeliveryHours: (hours: DeliveryHours | null) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -24,6 +33,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [cartItems, setCartItems] = useState<CartItemType[]>([]);
   const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
+  const [isShopOpen, setIsShopOpen] = useState(true);
+  const [deliveryHours, setDeliveryHours] = useState<DeliveryHours | null>(null);
   const { toast } = useToast();
 
   const showConfirmation = () => setIsConfirmationVisible(true);
@@ -90,6 +101,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
         isConfirmationVisible,
         showConfirmation,
         hideConfirmation,
+        isShopOpen,
+        setIsShopOpen,
+        deliveryHours,
+        setDeliveryHours,
       }}
     >
       {children}

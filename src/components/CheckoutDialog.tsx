@@ -31,6 +31,8 @@ import type { ChargesType } from '@/lib/types';
 import { Separator } from './ui/separator';
 import { doc, getDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Clock } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -52,7 +54,7 @@ export default function CheckoutDialog({
   open,
   onOpenChange,
 }: CheckoutDialogProps) {
-  const { cartItems, totalPrice, clearCart, showConfirmation } = useCart();
+  const { cartItems, totalPrice, clearCart, showConfirmation, isShopOpen, deliveryHours } = useCart();
   const { toast } = useToast();
   const db = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -160,6 +162,16 @@ export default function CheckoutDialog({
             </DialogDescription>
           </DialogHeader>
           
+          {!isShopOpen && deliveryHours && (
+            <Alert variant="destructive">
+                <Clock className="h-4 w-4" />
+                <AlertTitle>Shop Closed</AlertTitle>
+                <AlertDescription>
+                    We are currently not accepting orders. Delivery is available from {deliveryHours.start} to {deliveryHours.end}.
+                </AlertDescription>
+            </Alert>
+          )}
+
           {isFetchingCharges ? (
              <div className="flex items-center justify-center h-24">
                 <Loader2 className="h-6 w-6 animate-spin" />
@@ -246,7 +258,7 @@ export default function CheckoutDialog({
                 )}
               />
               <DialogFooter>
-                <Button type="submit" className="w-full" disabled={isSubmitting || isFetchingCharges}>
+                <Button type="submit" className="w-full" disabled={isSubmitting || isFetchingCharges || !isShopOpen}>
                   {isSubmitting ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : null}

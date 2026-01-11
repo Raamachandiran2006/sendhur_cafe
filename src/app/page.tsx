@@ -1,6 +1,7 @@
 import Menu from '@/components/Menu';
 import BottomCartBar from '@/components/BottomCartBar';
 import LocationGate from '@/components/LocationGate';
+import { CartProvider } from '@/context/CartProvider';
 
 export default function Home() {
   return (

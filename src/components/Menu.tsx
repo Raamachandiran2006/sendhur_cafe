@@ -22,10 +22,12 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Card, CardContent } from './ui/card';
 import { cn } from '@/lib/utils';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { useCart } from '@/context/CartProvider';
 
 
 export default function Menu() {
   const db = useFirestore();
+  const { deliveryHours } = useCart();
   const [menuData, setMenuData] = useState<MenuItemType[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategoryType[]>([]);
@@ -33,7 +35,6 @@ export default function Menu() {
   const categoryRefs = useRef<{[key: string]: HTMLDivElement | null}>({});
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('menu');
-  const [settings, setSettings] = useState<ChargesType | null>(null);
 
   const handleCategoryClick = (categoryName: string) => {
     categoryRefs.current[categoryName]?.scrollIntoView({
@@ -44,19 +45,6 @@ export default function Menu() {
 
   useEffect(() => {
     if (!db) return;
-    
-    async function fetchSettings() {
-        try {
-            const settingsRef = doc(db, 'settings', 'charges');
-            const docSnap = await getDoc(settingsRef);
-            if (docSnap.exists()) {
-                setSettings(docSnap.data() as ChargesType);
-            }
-        } catch (error) {
-            console.error("Failed to fetch settings:", error);
-        }
-    }
-    fetchSettings();
 
     const itemsQuery = query(
       collection(db, 'menu_items'),
@@ -103,10 +91,10 @@ export default function Menu() {
 
   return (
     <section className="container pt-0">
-        {settings?.startTime && settings?.closeTime && (
+        {deliveryHours && (
             <div className="text-center text-xs sm:text-sm text-muted-foreground p-2 bg-secondary/50 rounded-b-lg flex items-center justify-center gap-2">
                 <Clock className="h-4 w-4" />
-                <span>Delivery available from {settings.startTime} to {settings.closeTime}</span>
+                <span>Delivery available from {deliveryHours.start} to {deliveryHours.end}</span>
             </div>
         )}
       <div className="flex items-center text-left py-2">

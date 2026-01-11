@@ -101,7 +101,7 @@ export default function Menu() {
         </div>
       )}
 
-      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden h-24 sm:h-32 md:h-36 flex items-center">
+      <div className="relative mt-4 mb-4 text-left rounded-lg bg-gradient-to-b from-primary to-accent text-primary-foreground overflow-hidden h-20 sm:h-32 md:h-36 flex items-center">
         <div className="absolute inset-0 z-0">
             <span className="absolute top-[10%] left-[5%] text-lg sm:text-2xl opacity-20">🍕</span>
             <span className="absolute top-[20%] left-[80%] text-xl sm:text-4xl opacity-20">🍕</span>

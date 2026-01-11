@@ -28,7 +28,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
   };
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
+    <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-lg">
       <CardHeader className="p-0">
         <div className="relative aspect-square w-full bg-secondary">
           {item.imageUrl ? (
@@ -51,7 +51,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
           </CardDescription>
         </div>
       </CardHeader>
-      <CardFooter className="p-2 pt-0 md:p-4 md:pt-0 mt-auto">
+      <CardFooter className="p-2 pt-0 md:p-4 md:pt-0">
         {cartItem ? (
           <div className="w-full">
              <div className="flex justify-center">

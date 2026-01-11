@@ -12,7 +12,7 @@ export interface MenuItemType {
   price: number;
   category: string;
   imageUrl: string;
-  order: number;
+  createdAt?: Timestamp;
 }
 
 export interface CartItemType extends MenuItemType {

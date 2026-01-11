@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query, FirestoreError, writeBatch } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, orderBy, query, FirestoreError, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { MenuItemType, CategoryType } from '@/lib/types';
 import menuImages from '@/lib/menu-images.json';
@@ -78,7 +78,6 @@ const formSchema = z.object({
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
   category: z.string().min(1, 'Please select a category.'),
   imageUrl: z.string().optional(),
-  order: z.coerce.number().min(0, 'Order must be a positive number.'),
 });
 
 type MenuItemFormValues = z.infer<typeof formSchema>;
@@ -105,7 +104,6 @@ export default function AdminMenuPage() {
       price: 0,
       category: '',
       imageUrl: '',
-      order: 0,
     },
   });
   
@@ -119,7 +117,7 @@ export default function AdminMenuPage() {
 
   useEffect(() => {
     if (!db) return;
-    const itemsQuery = query(collection(db, 'menu_items'), orderBy('order'));
+    const itemsQuery = query(collection(db, 'menu_items'), orderBy('createdAt', 'asc'));
     const itemsUnsubscribe = onSnapshot(
       itemsQuery,
       (querySnapshot) => {
@@ -177,11 +175,10 @@ export default function AdminMenuPage() {
         price: editingItem.price,
         category: editingItem.category,
         imageUrl: editingItem.imageUrl || '',
-        order: editingItem.order || 0,
       });
       setIsItemDialogOpen(true);
     } else {
-      form.reset({ name: '', price: 0, category: '', imageUrl: '', order: 0 });
+      form.reset({ name: '', price: 0, category: '', imageUrl: '' });
     }
   }, [editingItem, form]);
 
@@ -264,12 +261,11 @@ export default function AdminMenuPage() {
     if (!db) return;
     setIsSubmitting(true);
     try {
-      const newMenuItemData = {
+      const newMenuItemData: Omit<MenuItemType, 'id'> = {
         name: values.name,
         price: values.price,
         category: values.category,
         imageUrl: values.imageUrl || '',
-        order: values.order,
       };
 
       if (editingItem) {
@@ -280,7 +276,10 @@ export default function AdminMenuPage() {
             description: `${values.name} has been updated.`,
         });
       } else {
-        await addDoc(collection(db, 'menu_items'), newMenuItemData);
+        await addDoc(collection(db, 'menu_items'), {
+            ...newMenuItemData,
+            createdAt: serverTimestamp(),
+        });
         toast({
           title: 'Item Added!',
           description: `${values.name} has been added to the menu.`,
@@ -337,7 +336,6 @@ export default function AdminMenuPage() {
   };
   
   const allItemsSelected = selectedItems.length > 0 && selectedItems.length === filteredMenuItems.length;
-  const someItemsSelected = selectedItems.length > 0 && selectedItems.length < filteredMenuItems.length;
 
 
   return (
@@ -402,7 +400,6 @@ export default function AdminMenuPage() {
                           </TableHead>
                           <TableHead>Name</TableHead>
                           <TableHead>Category</TableHead>
-                          <TableHead>Order</TableHead>
                           <TableHead className="text-right">Price</TableHead>
                           <TableHead><span className="sr-only">Actions</span></TableHead>
                       </TableRow>
@@ -410,11 +407,11 @@ export default function AdminMenuPage() {
                   <TableBody>
                       {loading ? (
                           <TableRow>
-                              <TableCell colSpan={6} className="text-center">Loading...</TableCell>
+                              <TableCell colSpan={5} className="text-center">Loading...</TableCell>
                           </TableRow>
                       ) : filteredMenuItems.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={6} className="text-center">
+                            <TableCell colSpan={5} className="text-center">
                               {filterCategory === 'all' ? 'No items in the menu yet.' : `No items in category "${filterCategory}".`}
                             </TableCell>
                           </TableRow>
@@ -429,7 +426,6 @@ export default function AdminMenuPage() {
                               </TableCell>
                               <TableCell className="font-medium">{item.name}</TableCell>
                               <TableCell>{item.category}</TableCell>
-                              <TableCell>{item.order}</TableCell>
                               <TableCell className="text-right">Rs.{item.price.toFixed(2)}</TableCell>
                               <TableCell className="text-right">
                                 <DropdownMenu>
@@ -512,19 +508,6 @@ export default function AdminMenuPage() {
                     <FormLabel>Price</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="order"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Order Number</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="1" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

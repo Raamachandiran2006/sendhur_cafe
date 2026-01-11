@@ -29,7 +29,7 @@ export default function Menu() {
 
   useEffect(() => {
     if (!db) return;
-    const itemsQuery = query(collection(db, 'menu_items'), orderBy('order'));
+    const itemsQuery = query(collection(db, 'menu_items'), orderBy('createdAt', 'asc'));
     const itemsUnsubscribe = onSnapshot(itemsQuery, (snapshot) => {
       const items: MenuItemType[] = [];
       snapshot.forEach((doc) => {

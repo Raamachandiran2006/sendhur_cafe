@@ -28,8 +28,8 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
   };
 
   return (
-    <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-lg flex flex-col">
-      <CardHeader className="p-0 flex-grow">
+    <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-lg">
+      <CardHeader className="p-0">
         <div className="relative aspect-square w-full bg-secondary">
           {item.imageUrl ? (
             <Image
@@ -44,7 +44,7 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
             </div>
           )}
         </div>
-        <div className="p-2 pb-1 md:p-4">
+        <div className="p-2 pb-0 md:p-4">
           <CardTitle className="font-headline text-sm md:text-base">{item.name}</CardTitle>
           <CardDescription className="text-primary font-bold text-sm md:text-base">
             Rs.{item.price.toFixed(2)}
@@ -53,8 +53,8 @@ export default function MenuItemCard({ item }: MenuItemCardProps) {
       </CardHeader>
       <CardFooter className="p-0">
         {cartItem ? (
-          <div className="w-full p-2">
-             <div className="flex justify-center">
+          <div className="w-full">
+             <div className="flex justify-center py-2">
                 <QuantitySelector
                 quantity={cartItem.quantity}
                 setQuantity={(q) => updateItemQuantity(item.id, q)}

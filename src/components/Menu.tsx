@@ -32,6 +32,7 @@ export default function Menu() {
   const { installPrompt, handleInstallClick } = usePWA();
   const categoryRefs = useRef<{[key: string]: HTMLDivElement | null}>({});
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState('menu');
 
   const handleCategoryClick = (categoryName: string) => {
     categoryRefs.current[categoryName]?.scrollIntoView({
@@ -135,12 +136,30 @@ export default function Menu() {
         </h2>
       </div>
 
-      <Tabs defaultValue="menu" className="w-full">
-        <div className="sticky top-0 z-30 bg-background/95 py-2 mb-4">
+      <Tabs defaultValue="menu" className="w-full" onValueChange={setActiveTab}>
+        <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm pt-2 mb-4">
             <TabsList className="grid w-full grid-cols-2 h-10">
                 <TabsTrigger value="offers">Offers</TabsTrigger>
                 <TabsTrigger value="menu">Menu</TabsTrigger>
             </TabsList>
+            {activeTab === 'menu' && (
+                <div className="py-2">
+                    <ScrollArea className="w-full whitespace-nowrap">
+                        <div className="flex w-max space-x-2">
+                        {categories.map((category) => (
+                            <Button
+                                key={category.id}
+                                variant={activeCategory === category.name ? 'default' : 'outline'}
+                                onClick={() => handleCategoryClick(category.name)}
+                            >
+                                {category.name}
+                            </Button>
+                        ))}
+                        </div>
+                        <ScrollBar orientation="horizontal" />
+                    </ScrollArea>
+                </div>
+            )}
         </div>
 
         <TabsContent value="offers">
@@ -150,24 +169,7 @@ export default function Menu() {
                 </CardContent>
             </Card>
         </TabsContent>
-        <TabsContent value="menu">
-            <div className="sticky top-[76px] z-30 bg-background/95 py-2 -mt-4 mb-4">
-                <ScrollArea className="w-full whitespace-nowrap">
-                    <div className="flex w-max space-x-2">
-                    {categories.map((category) => (
-                        <Button
-                            key={category.id}
-                            variant={activeCategory === category.name ? 'default' : 'outline'}
-                            onClick={() => handleCategoryClick(category.name)}
-                        >
-                            {category.name}
-                        </Button>
-                    ))}
-                    </div>
-                    <ScrollBar orientation="horizontal" />
-                </ScrollArea>
-            </div>
-
+        <TabsContent value="menu" className="-mt-4">
             <div className="space-y-12">
                 {loading ? (
                 Array.from({ length: 3 }).map((_, i) => (
@@ -188,7 +190,7 @@ export default function Menu() {
                 itemsByCategory.map(({ category, items }) => (
                     items.length > 0 && (
                     <div key={category} ref={el => categoryRefs.current[category] = el}>
-                    <h3 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6 font-headline">
+                    <h3 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6 font-headline pt-4">
                         {category}
                     </h3>
                     <Carousel
